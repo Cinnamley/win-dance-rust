@@ -1,0 +1,766 @@
+{
+  "title": "First Dance",
+  "beatsPerBar": 4,
+  "offsetMs": 0,
+  "primaryBackdrop": false,
+  "smoothMoves": false,
+  "events": [
+    {
+      "bar": 1,
+      "beat": 1,
+      "type": "PlaySong",
+      "song": {
+        "filename": "song.ogg",
+        "volume": 65
+      },
+      "bpm": 120.0
+    },
+    {
+      "bar": 1,
+      "beat": 1,
+      "type": "SetWindowContent",
+      "y": 0,
+      "contentMode": "Room",
+      "roomIndex": 0
+    },
+    {
+      "bar": 1,
+      "beat": 1,
+      "type": "WindowResize",
+      "y": 0,
+      "scale": [
+        0.55,
+        0.55
+      ],
+      "zoomMode": "Fit",
+      "duration": 0
+    },
+    {
+      "bar": 1,
+      "beat": 1,
+      "type": "RenameWindow",
+      "y": 0,
+      "action": "Set",
+      "text": "First Dance / Bass"
+    },
+    {
+      "bar": 1,
+      "beat": 1,
+      "type": "CustomFlash",
+      "rooms": [
+        0
+      ],
+      "startColor": "143452",
+      "endColor": "143452",
+      "startOpacity": 100,
+      "endOpacity": 100,
+      "duration": 0,
+      "background": true
+    },
+    {
+      "bar": 1,
+      "beat": 1,
+      "type": "FloatingText",
+      "rooms": [
+        0
+      ],
+      "id": 0,
+      "text": "Bass",
+      "size": 40,
+      "textPosition": [
+        50,
+        50
+      ],
+      "color": "FFFFFF",
+      "anchor": "MiddleCenter",
+      "mode": "Never"
+    },
+    {
+      "bar": 1,
+      "beat": 1,
+      "type": "NewWindowDance",
+      "y": 0,
+      "preset": "Move",
+      "position": [
+        28,
+        50
+      ],
+      "easingDuration": 0
+    },
+    {
+      "bar": 1,
+      "beat": 1,
+      "type": "HideWindow",
+      "y": 0,
+      "show": true,
+      "transparent": false,
+      "frameless": false
+    },
+    {
+      "bar": 1,
+      "beat": 1,
+      "type": "SetWindowContent",
+      "y": 1,
+      "contentMode": "Room",
+      "roomIndex": 1
+    },
+    {
+      "bar": 1,
+      "beat": 1,
+      "type": "WindowResize",
+      "y": 1,
+      "scale": [
+        0.55,
+        0.55
+      ],
+      "zoomMode": "Fit",
+      "duration": 0
+    },
+    {
+      "bar": 1,
+      "beat": 1,
+      "type": "RenameWindow",
+      "y": 1,
+      "action": "Set",
+      "text": "First Dance / Keys"
+    },
+    {
+      "bar": 1,
+      "beat": 1,
+      "type": "CustomFlash",
+      "rooms": [
+        1
+      ],
+      "startColor": "422758",
+      "endColor": "422758",
+      "startOpacity": 100,
+      "endOpacity": 100,
+      "duration": 0,
+      "background": true
+    },
+    {
+      "bar": 1,
+      "beat": 1,
+      "type": "FloatingText",
+      "rooms": [
+        1
+      ],
+      "id": 1,
+      "text": "Keys",
+      "size": 40,
+      "textPosition": [
+        50,
+        50
+      ],
+      "color": "FFFFFF",
+      "anchor": "MiddleCenter",
+      "mode": "Never"
+    },
+    {
+      "bar": 1,
+      "beat": 1,
+      "type": "NewWindowDance",
+      "y": 1,
+      "preset": "Move",
+      "position": [
+        72,
+        50
+      ],
+      "easingDuration": 0
+    },
+    {
+      "bar": 1,
+      "beat": 1,
+      "type": "HideWindow",
+      "y": 1,
+      "show": true,
+      "transparent": false,
+      "frameless": false
+    },
+    {
+      "bar": 1,
+      "beat": 1,
+      "type": "WindowResize",
+      "tag": "pulse",
+      "y": 0,
+      "scale": [
+        0.6,
+        0.6
+      ],
+      "zoomMode": "Fit",
+      "duration": 0.14,
+      "ease": "OutSine"
+    },
+    {
+      "bar": 1,
+      "beat": 1,
+      "type": "WindowResize",
+      "tag": "pulse",
+      "y": 1,
+      "scale": [
+        0.6,
+        0.6
+      ],
+      "zoomMode": "Fit",
+      "duration": 0.14,
+      "ease": "OutSine"
+    },
+    {
+      "bar": 1.0,
+      "beat": 1.1400000000000001,
+      "type": "WindowResize",
+      "tag": "pulse",
+      "y": 0,
+      "scale": [
+        0.55,
+        0.55
+      ],
+      "zoomMode": "Fit",
+      "duration": 0.46,
+      "ease": "OutSine"
+    },
+    {
+      "bar": 1.0,
+      "beat": 1.1400000000000001,
+      "type": "WindowResize",
+      "tag": "pulse",
+      "y": 1,
+      "scale": [
+        0.55,
+        0.55
+      ],
+      "zoomMode": "Fit",
+      "duration": 0.46,
+      "ease": "OutSine"
+    },
+    {
+      "bar": 1,
+      "beat": 1,
+      "type": "TagAction",
+      "Action": "Run",
+      "Tag": "pulse"
+    },
+    {
+      "bar": 2,
+      "beat": 1,
+      "type": "TagAction",
+      "Action": "Run",
+      "Tag": "pulse"
+    },
+    {
+      "bar": 3,
+      "beat": 1,
+      "type": "TagAction",
+      "Action": "Run",
+      "Tag": "pulse"
+    },
+    {
+      "bar": 4,
+      "beat": 1,
+      "type": "TagAction",
+      "Action": "Run",
+      "Tag": "pulse"
+    },
+    {
+      "bar": 5,
+      "beat": 1,
+      "type": "TagAction",
+      "Action": "Run",
+      "Tag": "pulse"
+    },
+    {
+      "bar": 6,
+      "beat": 1,
+      "type": "TagAction",
+      "Action": "Run",
+      "Tag": "pulse"
+    },
+    {
+      "bar": 7,
+      "beat": 1,
+      "type": "TagAction",
+      "Action": "Run",
+      "Tag": "pulse"
+    },
+    {
+      "bar": 8,
+      "beat": 1,
+      "type": "TagAction",
+      "Action": "Run",
+      "Tag": "pulse"
+    },
+    {
+      "bar": 1,
+      "beat": 1,
+      "type": "NewWindowDance",
+      "y": 0,
+      "preset": "Move",
+      "position": [
+        28,
+        63
+      ],
+      "reference": "Center",
+      "easingDuration": 1.75,
+      "ease": "InOutSine"
+    },
+    {
+      "bar": 1,
+      "beat": 1,
+      "type": "NewWindowDance",
+      "y": 1,
+      "preset": "Move",
+      "position": [
+        72,
+        37
+      ],
+      "reference": "Center",
+      "easingDuration": 1.75,
+      "ease": "InOutSine"
+    },
+    {
+      "bar": 1,
+      "beat": 3,
+      "type": "NewWindowDance",
+      "y": 0,
+      "preset": "Move",
+      "position": [
+        28,
+        37
+      ],
+      "reference": "Center",
+      "easingDuration": 1.75,
+      "ease": "InOutSine"
+    },
+    {
+      "bar": 1,
+      "beat": 3,
+      "type": "NewWindowDance",
+      "y": 1,
+      "preset": "Move",
+      "position": [
+        72,
+        63
+      ],
+      "reference": "Center",
+      "easingDuration": 1.75,
+      "ease": "InOutSine"
+    },
+    {
+      "bar": 2,
+      "beat": 1,
+      "type": "NewWindowDance",
+      "y": 0,
+      "preset": "Move",
+      "position": [
+        22,
+        70
+      ],
+      "reference": "Center",
+      "easingDuration": 1.75,
+      "ease": "InOutSine"
+    },
+    {
+      "bar": 2,
+      "beat": 1,
+      "type": "NewWindowDance",
+      "y": 1,
+      "preset": "Move",
+      "position": [
+        78,
+        30
+      ],
+      "reference": "Center",
+      "easingDuration": 1.75,
+      "ease": "InOutSine"
+    },
+    {
+      "bar": 2,
+      "beat": 3,
+      "type": "NewWindowDance",
+      "y": 0,
+      "preset": "Move",
+      "position": [
+        22,
+        30
+      ],
+      "reference": "Center",
+      "easingDuration": 1.75,
+      "ease": "InOutSine"
+    },
+    {
+      "bar": 2,
+      "beat": 3,
+      "type": "NewWindowDance",
+      "y": 1,
+      "preset": "Move",
+      "position": [
+        78,
+        70
+      ],
+      "reference": "Center",
+      "easingDuration": 1.75,
+      "ease": "InOutSine"
+    },
+    {
+      "bar": 3,
+      "beat": 1,
+      "type": "NewWindowDance",
+      "y": 0,
+      "preset": "Move",
+      "position": [
+        30,
+        59
+      ],
+      "reference": "Center",
+      "easingDuration": 1.75,
+      "ease": "InOutSine"
+    },
+    {
+      "bar": 3,
+      "beat": 1,
+      "type": "NewWindowDance",
+      "y": 1,
+      "preset": "Move",
+      "position": [
+        70,
+        41
+      ],
+      "reference": "Center",
+      "easingDuration": 1.75,
+      "ease": "InOutSine"
+    },
+    {
+      "bar": 3,
+      "beat": 3,
+      "type": "NewWindowDance",
+      "y": 0,
+      "preset": "Move",
+      "position": [
+        30,
+        41
+      ],
+      "reference": "Center",
+      "easingDuration": 1.75,
+      "ease": "InOutSine"
+    },
+    {
+      "bar": 3,
+      "beat": 3,
+      "type": "NewWindowDance",
+      "y": 1,
+      "preset": "Move",
+      "position": [
+        70,
+        59
+      ],
+      "reference": "Center",
+      "easingDuration": 1.75,
+      "ease": "InOutSine"
+    },
+    {
+      "bar": 4,
+      "beat": 1,
+      "type": "NewWindowDance",
+      "y": 0,
+      "preset": "Move",
+      "position": [
+        25,
+        66
+      ],
+      "reference": "Center",
+      "easingDuration": 1.75,
+      "ease": "InOutSine"
+    },
+    {
+      "bar": 4,
+      "beat": 1,
+      "type": "NewWindowDance",
+      "y": 1,
+      "preset": "Move",
+      "position": [
+        75,
+        34
+      ],
+      "reference": "Center",
+      "easingDuration": 1.75,
+      "ease": "InOutSine"
+    },
+    {
+      "bar": 4,
+      "beat": 3,
+      "type": "NewWindowDance",
+      "y": 0,
+      "preset": "Move",
+      "position": [
+        25,
+        34
+      ],
+      "reference": "Center",
+      "easingDuration": 1.75,
+      "ease": "InOutSine"
+    },
+    {
+      "bar": 4,
+      "beat": 3,
+      "type": "NewWindowDance",
+      "y": 1,
+      "preset": "Move",
+      "position": [
+        75,
+        66
+      ],
+      "reference": "Center",
+      "easingDuration": 1.75,
+      "ease": "InOutSine"
+    },
+    {
+      "bar": 5,
+      "beat": 1,
+      "type": "NewWindowDance",
+      "y": 0,
+      "preset": "Move",
+      "position": [
+        28,
+        63
+      ],
+      "reference": "Center",
+      "easingDuration": 1.75,
+      "ease": "InOutSine"
+    },
+    {
+      "bar": 5,
+      "beat": 1,
+      "type": "NewWindowDance",
+      "y": 1,
+      "preset": "Move",
+      "position": [
+        72,
+        37
+      ],
+      "reference": "Center",
+      "easingDuration": 1.75,
+      "ease": "InOutSine"
+    },
+    {
+      "bar": 5,
+      "beat": 3,
+      "type": "NewWindowDance",
+      "y": 0,
+      "preset": "Move",
+      "position": [
+        28,
+        37
+      ],
+      "reference": "Center",
+      "easingDuration": 1.75,
+      "ease": "InOutSine"
+    },
+    {
+      "bar": 5,
+      "beat": 3,
+      "type": "NewWindowDance",
+      "y": 1,
+      "preset": "Move",
+      "position": [
+        72,
+        63
+      ],
+      "reference": "Center",
+      "easingDuration": 1.75,
+      "ease": "InOutSine"
+    },
+    {
+      "bar": 6,
+      "beat": 1,
+      "type": "NewWindowDance",
+      "y": 0,
+      "preset": "Move",
+      "position": [
+        22,
+        70
+      ],
+      "reference": "Center",
+      "easingDuration": 1.75,
+      "ease": "InOutSine"
+    },
+    {
+      "bar": 6,
+      "beat": 1,
+      "type": "NewWindowDance",
+      "y": 1,
+      "preset": "Move",
+      "position": [
+        78,
+        30
+      ],
+      "reference": "Center",
+      "easingDuration": 1.75,
+      "ease": "InOutSine"
+    },
+    {
+      "bar": 6,
+      "beat": 3,
+      "type": "NewWindowDance",
+      "y": 0,
+      "preset": "Move",
+      "position": [
+        22,
+        30
+      ],
+      "reference": "Center",
+      "easingDuration": 1.75,
+      "ease": "InOutSine"
+    },
+    {
+      "bar": 6,
+      "beat": 3,
+      "type": "NewWindowDance",
+      "y": 1,
+      "preset": "Move",
+      "position": [
+        78,
+        70
+      ],
+      "reference": "Center",
+      "easingDuration": 1.75,
+      "ease": "InOutSine"
+    },
+    {
+      "bar": 7,
+      "beat": 1,
+      "type": "NewWindowDance",
+      "y": 0,
+      "preset": "Move",
+      "position": [
+        30,
+        59
+      ],
+      "reference": "Center",
+      "easingDuration": 1.75,
+      "ease": "InOutSine"
+    },
+    {
+      "bar": 7,
+      "beat": 1,
+      "type": "NewWindowDance",
+      "y": 1,
+      "preset": "Move",
+      "position": [
+        70,
+        41
+      ],
+      "reference": "Center",
+      "easingDuration": 1.75,
+      "ease": "InOutSine"
+    },
+    {
+      "bar": 7,
+      "beat": 3,
+      "type": "NewWindowDance",
+      "y": 0,
+      "preset": "Move",
+      "position": [
+        30,
+        41
+      ],
+      "reference": "Center",
+      "easingDuration": 1.75,
+      "ease": "InOutSine"
+    },
+    {
+      "bar": 7,
+      "beat": 3,
+      "type": "NewWindowDance",
+      "y": 1,
+      "preset": "Move",
+      "position": [
+        70,
+        59
+      ],
+      "reference": "Center",
+      "easingDuration": 1.75,
+      "ease": "InOutSine"
+    },
+    {
+      "bar": 8,
+      "beat": 1,
+      "type": "NewWindowDance",
+      "y": 0,
+      "preset": "Move",
+      "position": [
+        25,
+        66
+      ],
+      "reference": "Center",
+      "easingDuration": 1.75,
+      "ease": "InOutSine"
+    },
+    {
+      "bar": 8,
+      "beat": 1,
+      "type": "NewWindowDance",
+      "y": 1,
+      "preset": "Move",
+      "position": [
+        75,
+        34
+      ],
+      "reference": "Center",
+      "easingDuration": 1.75,
+      "ease": "InOutSine"
+    },
+    {
+      "bar": 8,
+      "beat": 3,
+      "type": "NewWindowDance",
+      "y": 0,
+      "preset": "Move",
+      "position": [
+        28,
+        50
+      ],
+      "easingDuration": 1,
+      "ease": "OutSine"
+    },
+    {
+      "bar": 8,
+      "beat": 3,
+      "type": "NewWindowDance",
+      "y": 1,
+      "preset": "Move",
+      "position": [
+        72,
+        50
+      ],
+      "easingDuration": 1,
+      "ease": "OutSine"
+    },
+    {
+      "bar": 8,
+      "beat": 4,
+      "type": "HideWindow",
+      "y": 1,
+      "show": false
+    },
+    {
+      "bar": 8,
+      "beat": 4,
+      "type": "RenameWindow",
+      "y": 0,
+      "action": "Reset"
+    },
+    {
+      "bar": 8,
+      "beat": 4,
+      "type": "NewWindowDance",
+      "y": 0,
+      "preset": "Move",
+      "position": [
+        50,
+        50
+      ],
+      "easingDuration": 0.75,
+      "ease": "OutSine"
+    }
+  ]
+}

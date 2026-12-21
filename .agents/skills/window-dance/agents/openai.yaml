@@ -1,0 +1,4 @@
+interface:
+  display_name: "Window Dance"
+  short_description: "Cinematic window choreography with fullscreen effects"
+  default_prompt: "Use $window-dance to map my song with Still Shining pacing, flowing window motion, fullscreen-only effects and word-timed vocals. Check timing and render transitions."

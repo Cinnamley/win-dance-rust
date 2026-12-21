@@ -1,0 +1,75 @@
+# Window Dance
+
+Engine Rust cho Windows điều khiển tối đa 8 cửa sổ theo nhạc. Mỗi bài nằm trong một thư mục con của `maps`. Có thể đổi nhạc và sửa chuyển động mà không cần biên dịch lại.
+
+## Chạy ALL THE TIME
+
+Sau khi clone repo, mở PowerShell ở thư mục dự án trên Windows đã cài Rust và Cargo. Lần đầu cần tải các thư viện trước khi chạy script build ngoại tuyến.
+
+```powershell
+cargo fetch --locked
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
+.\bin\WindowDance.exe --map all-the-time
+```
+
+Map [ALL THE TIME của Femtanyl](https://femtanyl.bandcamp.com/track/all-the-time) chạy ở 184 BPM. Lời tiếng Anh hiện theo từng từ. Hai đoạn drop bắt đầu ở khoảng 0:29 và 1:11, đoạn cuối ở 2:24. Có chuyển động nhanh, chớp màu và glitch. Nhấn **Esc** để thoát.
+
+File `chart.json` đã sẵn sàng để chơi. Khi chỉnh map, sửa `maps/all-the-time/rebuild.py` rồi chạy `python maps/all-the-time/rebuild.py` bằng Python 3.10 trở lên để tạo lại chart.
+
+## Chạy thử
+
+Trong launcher, chọn **Backdrop FX** trước khi bấm **Play**. Khi đang phát, nhấn **F** để chuyển lần lượt qua **Off → Aurora → Sakura → Orbit → Off**.
+
+Bạn có thể bấm xuyên qua nền, hiệu ứng và lời bài hát không viền, kể cả ngay trên chữ. Cửa sổ có thanh tiêu đề vẫn nhận chuột bình thường. Nếu đã bấm sang ứng dụng khác, dùng Alt+Tab quay lại Window Dance để dùng phím tắt.
+
+| Kiểu | Hình ảnh |
+| --- | --- |
+| Aurora | Dải cực quang xanh tím chuyển động cùng sao nhỏ |
+| Sakura | Hai lớp cánh hoa hồng rơi và xoay với tốc độ khác nhau |
+| Orbit | Vòng sáng đổi màu với một điểm sáng chạy quanh, co giãn theo nhịp |
+
+Các hiệu ứng được vẽ trên GPU, không cần tải ảnh hoặc bật Random Image. Mặc định là **Off**. Hãy thử ở đầu Still Shining. Hiệu ứng chỉ hiện qua phần trong suốt của nền toàn màn hình và tự ngắt khi có cửa sổ nhỏ đang dùng chung phòng với nền. Map không có nền toàn màn hình như First Dance sẽ không hiện hiệu ứng này.
+
+Bật **Control open desktop windows** hoặc thêm `--user-windows` để tối đa 7 cửa sổ ngoài di chuyển theo map, kể cả khi đi qua mép màn hình chính. Hãy để Folder ở kích thước thường trước khi chạy. Trình phát bỏ qua cửa sổ thu nhỏ hoặc phóng to hết màn hình. Khi map ẩn cửa sổ hoặc bạn thoát bằng Esc, trình phát yêu cầu ứng dụng trả cửa sổ về vị trí và kích thước ban đầu.
+
+Mở `bin\WindowDance.exe` để chọn map. Bật **Random Image** để các cửa sổ 1–7 mang ảnh JPG, JPEG, PNG hoặc BMP từ Pictures và các thư mục con. Game xáo trộn danh sách, ưu tiên ảnh đủ sáng và nạp dần trong lúc chạy. Kiểu **Fill** giữ tỷ lệ ảnh, cắt phần dư quanh tâm để phủ kín cửa sổ khi đổi kích thước. Ảnh gốc được giữ nguyên. Chế độ này hoạt động độc lập với tùy chọn điều khiển cửa sổ ngoài.
+
+Map không cần tag để chạy chế độ ảnh. Sự kiện `RandomImage` đổi ảnh trên cửa sổ có thanh tiêu đề gần `position` nhất tại nhịp đó. Cửa sổ đang hiện lời và nền toàn màn hình giữ nguyên. Có thể chạy từ PowerShell ở thư mục gốc dự án.
+
+```powershell
+.\bin\WindowDance.exe --map first-dance
+.\bin\WindowDance.exe --map weird-circle --random-image
+.\bin\WindowDance.exe --map still-shining
+.\bin\WindowDance.exe --map still-shining --fx=aurora
+.\bin\WindowDance.exe --map nimbasa-core --fx=sakura
+.\bin\WindowDance.exe --map still-shining --fx=orbit
+```
+
+**Esc** thoát, **Space** tạm dừng hoặc tiếp tục, **M** bật tắt tiếng. Still Shining có các đoạn chớp sáng và glitch. First Dance là ví dụ 16 giây có hai cửa sổ, nhạc 120 BPM và 4 phách mỗi ô.
+
+Khi chuyển sang máy khác, mang theo `bin\WindowDance.exe` và `maps\`, giữ cấu trúc thư mục. Cũng có thể đặt `maps\` cạnh EXE. Bản tương thích `bin\StillShining-Rust.exe` dùng cùng engine và cùng thiết lập mặc định.
+
+## Tạo map cho bài khác
+
+Dùng một file Ogg Vorbis và BPM đã đo. Công cụ Python tạo mẫu hai cửa sổ trong thư mục mới. Công cụ không tự nhận diện nhịp hay cấu trúc bài.
+
+```powershell
+python .agents/skills/window-dance/scripts/new_map.py bai-moi "D:\Music\bai-moi.ogg" --bpm 120 --meter 4 --offset-ms 0 --title "Bài mới"
+```
+
+Sửa `maps/bai-moi/chart.json` theo [hướng dẫn event](.agents/skills/window-dance/references/map.md). Đổi `maps/default.txt` thành `bai-moi` nếu muốn dùng bài này khi mở EXE. Để nhờ AI chỉnh map, dùng [skill window-dance](.agents/skills/window-dance/SKILL.md).
+
+> Dùng $window-dance để dựng chuyển động theo bài này. Cho cửa sổ bass đáp xuống phách mạnh, cửa sổ giai điệu trả lời ở phách nhẹ và thu về giữa khi bài kết thúc. Kiểm tra map trước khi chạy.
+
+## Kiểm tra và build
+
+```powershell
+Start-Process .\bin\WindowDance.exe -ArgumentList '--test --map first-dance' -Wait -WindowStyle Hidden
+Get-Content .\bin\standalone-test.txt
+```
+
+Chế độ này kiểm tra timeline và phần đầu file OGG, không mở cửa sổ hay phát nhạc. Nếu nạp map thất bại, xem `bin/map-error.txt`. Danh sách `unresolved_tags` cho biết những tag được gọi mà thiếu định nghĩa.
+
+Mã Rust nằm trong `engine/src`. Khi sửa engine, chạy `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build.ps1` ở thư mục gốc. Script dùng Rust, Cargo và các thư viện đã lưu cục bộ. Máy mới cần chạy `cargo fetch --locked` trước. Kiểm thử hồi quy trong `tests/maps` dùng dữ liệu Still Shining.
+
+Bản Lite hỗ trợ một BPM cố định mỗi bài. Các sprite và một số hiệu ứng hạt chưa được render. Danh sách cụ thể nằm trong hướng dẫn event.
