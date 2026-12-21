@@ -13,6 +13,7 @@ BARSIZE = 4
 END = 169.273
 CHART = Path(__file__).with_name("chart.json")
 INK, WINE, BLUE, PLUM = "090815", "360A20", "072033", "211534"
+RED = "FF1329"
 PAPER, ROSE, ICE, LILAC = "FFF6E9", "FF547C", "78F5FF", "D3BDFF"
 events = []
 
@@ -287,7 +288,7 @@ def opening():
     size(13, 1, 1.56, 1.16, 10)
     size(3, 7, 1.8, 1.8, 20)
     shade(24, WINE, 86, 1)
-    hit(24, ROSE)
+    hit(24, RED)
     frame(24, 1, 26, 50, .86, 1.35, 4, "OutQuart")
     enter(25, 2, 50, 50, .86, 1.35, d=3)
     move(25, 2, 74, 50, 3, "OutQuart")
@@ -301,13 +302,19 @@ def opening():
     front(38, 2)
     shade(40, BLUE, 83, 1)
     hit(40, ICE, 29)
-    fx(39.5, 40.5, "Aberration", 70, .16)
     size(40, 7, 1.78, 1.78, .55, "OutCubic")
     size(40.55, 7, 1.62, 1.62, 2.5)
     move(44, 7, 47, 50, 6)
     move(50, 7, 50, 50, 6)
-    for slot, y in [(1, 70), (2, 19)]:
-        frame(49, slot, 50, y, 1.54, .46, 7)
+    # Four-on-the-floor comes in at 40. Trade the foreground on the kick.
+    for b, slot, x, y, w, h in [
+        (44, 1, 62, 48, 1.25, 1.28), (46, 2, 27, 45, .76, .73),
+        (48, 1, 52, 69, 1.51, .53), (49, 2, 64, 17, 1.15, .42),
+        (51, 2, 36, 17, 1.06, .42), (52, 1, 67, 68, .92, .73),
+        (54, 2, 50, 19, 1.54, .46), (55, 1, 50, 70, 1.54, .46),
+    ]:
+        front(b, slot)
+        frame(b, slot, x, y, w, h, 1, "OutCubic")
     hit(56, ICE, 16)
     # A pair of delayed frames peels away from the two horizontal panels.
     for slot, y, x in [(3, 70, 23), (4, 19, 77)]:
@@ -326,7 +333,6 @@ def opening():
         frame(76, slot, x, 50, 1.34, 1.08, 7)
         frame(83, slot, 50, 50, .77, .78, 4, "InOutCubic")
         size(87, slot, .39, .86, .9, "InCubic")
-    fx(86.75, 87.85, "GlitchObstruction", 100, .12)
 
 
 def impact(t, slot, peak, rest, attack=.5, release=1):
@@ -336,89 +342,106 @@ def impact(t, slot, peak, rest, attack=.5, release=1):
 
 
 def breaks():
-    # The same kick opens both breaks. The frame fills the centre, folds into
-    # a narrow vertical slit, then launches the trail on the next drum hit.
-    for t, w, h, d, ease in [(0, 1.67, 1.31, .48, "OutQuart"),
-                            (.5, .45, 1.44, .5, "InCubic"),
-                            (1, .72, .66, .85, "OutCubic")]:
+    # The kick is a wide frame, the snare a narrow vertical one. Their
+    # accents come from different hits in the break, including the 2.5s.
+    for t, w, h, d, ease in [(0, 1.69, 1.32, .34, "OutQuart"),
+                            (.42, .47, 1.37, .49, "InCubic"),
+                            (1, .72, .66, .72, "OutCubic")]:
         cue(t, "WindowResize", tag="win", y=1, scale=[w, h], zoomMode="Fit",
             duration=d, ease=ease)
 
-    for start, second in [(88, False), (216, True)]:
-        color, reply = (ICE, ROSE) if second else (ROSE, ICE)
-        cue(start, "TagAction", Tag="win", Action="Run")
-        front(start, 1)
-        hit(start, color, 39, 1.25)
-        shade(start, BLUE if second else WINE, 89, .5)
-        fx(start, start+.9, "RadialBlur", 58, .16)
-        fx(start+7.35, start+7.93, "GlitchObstruction", 100, .06)
-        shade(start+8, PLUM, 85, .75)
-        hit(start+8, reply, 22, 1)
-        front(start+8, 2, 1)
-        front(start+12, 1, 2)
-        fx(start+15, start+15.92, "Aberration", 88, .1)
-        hit(start+16, color, 30, 1.25)
-        shade(start+16, WINE if second else BLUE, 87, 1)
-        front(start+16, 2, 1)
-        front(start+23, 1, 2)
-        hit(start+24, reply, 23, 1.5)
+    for b in (88, 216):
+        side = 1 if b == 88 else -1
+        cue(b, "TagAction", Tag="win", Action="Run")
+        front(b, 1)
+        hit(b, RED, 40, 1.23)
+        shade(b, WINE if side > 0 else BLUE, 88, .5)
+        fx(b, b+.9, "RadialBlur", 62, .16)
+        shade(b+8, PLUM, 83, .55)
+        hit(b+8, ICE, 20, .8)
+        shade(b+16, BLUE if side > 0 else WINE, 88, .9)
+        hit(b+16, RED, 34, 1)
+        hit(b+24, RED, 28, .8)
 
-    # First drop: a single ribbon cuts diagonally. Land below the vocal
-    # pickup for a beat, then reverse the order of the windows on the snare.
-    trail = [(0, 50, 50), (2, 23, 66), (4, 45, 41), (6.5, 77, 25),
-             (9, 54, 66), (11.5, 22, 32), (13, 50, 29)]
-    for i in range(5):
-        slot = i+1
-        lag = .375*i
-        if slot > 2:
-            enter(89+lag, slot, 50, 50, .72, .66, d=0)
-        if slot == 2:
-            size(88, 2, .72, .66, .8)
-        arc(89+lag, slot, trail)
-        # The ribbon opens into five blades, alternating above and below.
-        frame(104, slot, 18+16*i, 68 if i % 2 else 26, .51, .76, 1.9, "OutCubic")
-        frame(106, slot, 18+16*i, 48, .51, 1.48, 1.6, "InOutCubic")
-        frame(108, slot, 82-16*i, 48, .51, 1.48, 3, "InOutCubic")
-        frame(111, slot, 50, 49, .94, .91, 2.5, "InOutCubic")
-    photo(91, 23, 66)
-    impact(96, 2, (.52, .83), (.72, .66), .42, .82)
-    move(96, 7, 48, 77, 3)
-    move(100, 7, 52, 77, 4)
+        def strike(offset, slot, x, y, w, h, duration):
+            front(b+offset, slot)
+            frame(b+offset, slot, 50+side*(x-50), y, w, h, duration, "OutQuart")
+
+        # Let the title bar arrive at the kick, then stretch across the stage.
+        move(b+1, 1, 50-24*side, 39, 1.8, "InOutCubic")
+        strike(3, 1, 49, 33, 1.55, .49, 1)
+        strike(4, 1, 70, 49, .91, 1.28, 1.8)
+        strike(7, 1, 50, 65, 1.51, .61, .96)
+        strike(8, 1, 34, 54, 1.1, 1.15, 1.7)
+        strike(11, 1, 48, 28, 1.45, .68, 1.5)
+        strike(14, 1, 50, 49, .72, 1.48, 1.6)
+
+        size(b, 2, .55, .8, .9)
+        strike(1, 2, 74, 50, .65, 1.4, 1.18)
+        strike(2.5, 2, 66, 71, .9, .5, .92)
+        strike(5, 2, 33, 66, 1.02, .7, 1.46)
+        strike(6.5, 2, 26, 48, .57, 1.39, 1.05)
+        strike(9, 2, 49, 36, 1.49, .55, 1.25)
+        strike(10.5, 2, 73, 44, .75, 1.15, 1.37)
+        strike(13, 2, 68, 53, .95, .53, 1.2)
+        strike(14.5, 2, 50, 50, 1.52, .63, 1.35)
+        photo(b+3, 68 if side > 0 else 32, 70)
+
+    # Three sustained lines weave through the two percussion windows.
+    # Each takes a different route and lands in its own column.
+    for slot, t, w, h, route in [
+        (3, 89.5, .52, .6, [(0, 27, 40), (3, 51, 74), (6.5, 80, 46),
+                            (9, 51, 24), (12.5, 19, 52), (14.5, 50, 64)]),
+        (4, 91, .63, .45, [(0, 49, 33), (3.5, 23, 23), (7, 52, 50),
+                           (10, 79, 34), (13, 66, 28)]),
+        (5, 93, .51, .76, [(0, 33, 66), (3, 60, 64), (6, 24, 49),
+                            (8.5, 58, 26), (11, 81, 48)]),
+    ]:
+        enter(t, slot, *route[0][1:], w, h, d=.64)
+        arc(t, slot, route)
+    move(96, 7, 48, 81, 3)
+    move(100, 7, 52, 81, 4)
     move(105, 7, 50, 50, 6)
-    front(109.5, 3, 4, 2, 5, 1)
-    leave(113.5, 3, 4, 5)
-    impact(114, 1, (1.64, 1.24), (1.4, 1.05), .42, 1.5)
-    frame(114, 2, 50, 50, 1.4, 1.05, 2)
-    move(114, 1, 50, 50, 1)
-    fx(118.5, 119.95, "VHS", 100, .12)
+    # Hit the individual drum slices before the shutters sweep shut.
+    for slot, offset, y in [(1, 0, 26), (2, .5, 68), (3, 1, 49), (4, 2.5, 28), (5, 3, 64)]:
+        x = 18+16*(slot-1)
+        frame(104+offset, slot, x, y, .52, .65, 1, "OutCubic")
+        frame(108+(5-slot)*.23, slot, x, 48, .51, 1.48, .81, "OutQuart")
+        frame(110+(slot-1)*.2, slot, 100-x, 48, .51, 1.48, 1.68, "InOutCubic")
+        frame(112.5, slot, 50, 50, .94, .91, 1.5, "InOutCubic")
+    for t, slot in [(105, 3), (106.5, 4), (107, 5), (109, 2), (110.5, 3), (112, 1)]:
+        front(t, slot)
+    leave(114, 3, 4, 5)
+    impact(114, 1, (1.64, 1.24), (1.4, 1.05), .32, 1.5)
+    frame(115, 2, 50, 50, 1.4, 1.05, 1.4, "OutQuart")
 
-    # Second drop: two trios split in opposite directions. Separate the
-    # vertical and horizontal sweeps so their crossing hits the offbeat.
-    for i in range(6):
-        slot, side = i+1, 1 if i % 2 == 0 else -1
-        lag = (i//2)*.43
-        if slot > 2:
-            enter(217+lag, slot, 50, 50, .72, .66, d=0)
-        if slot == 2:
-            size(216, 2, .72, .66, 1)
-        route = [(0, 50, 50), (2, 76, 49), (4, 66, 72), (6.5, 28, 67),
-                 (9, 26, 29), (11, 66, 25), (14, 78, 49)]
-        arc(217+lag, slot, [(t, 50+side*(x-50), 49+side*(y-49)) for t, x, y in route])
-        # Turn the columns inside out: top and bottom take the long arc.
-        row = i//2
-        y = 72-24*row
-        frame(232, slot, 50+side*25, y, .82, .54, 1.7, "OutCubic")
-        arc(234, slot, [(0, 50+side*25, y), (2.5, 50, y+side*5),
-                        (5, 50-side*25, y)])
-        frame(239, slot, 50, 50, .78, .8, 2.7, "InOutCubic")
-    photo(219, 76, 49)
-    front(222, 5, 6, 3, 4)
-    impact(224, 2, (.5, .86), (.72, .66))
-    fx(236, 236.8, "GlitchObstruction", 100, .1)
-    leave(241.75, 3, 4, 5, 6)
+    # A bass break behind the voice. The two rails stay at the edges while
+    # the soloist and its delayed shadow draw a tilted figure eight.
+    for slot, t, w, h, route in [
+        (3, 216.5, .42, .74, [(0, 50, 50), (2.5, 19, 59), (6.5, 23, 28),
+                              (10, 74, 28), (13, 80, 54), (15.5, 75, 48)]),
+        (4, 217, .67, .42, [(0, 26, 50), (3, 56, 76), (7, 78, 52),
+                            (9, 44, 32), (12, 24, 58), (15, 25, 48)]),
+        (5, 218, .52, .51, [(0, 50, 48), (2, 23, 70), (5, 24, 31),
+                            (8, 74, 70), (11, 74, 28), (14, 45, 50)]),
+        (6, 218.5, .47, .48, [(0, 50, 48), (2, 23, 70), (5, 24, 31),
+                              (8, 74, 70), (11, 74, 28), (13.5, 55, 50)]),
+    ]:
+        enter(t, slot, *route[0][1:], w, h, d=.55)
+        arc(t, slot, route)
+    for slot, x, y, lag in [(1, 75, 72, 0), (2, 25, 72, 1), (3, 75, 48, .5),
+                            (4, 25, 48, 1.5), (5, 75, 24, 2), (6, 25, 24, 2.5)]:
+        frame(232+lag, slot, x, y, .81, .52, 1.16, "OutCubic")
+        # Each row folds on a different transient.
+        t = {72: 235, 48: 236, 24: 237}[y]
+        frame(t, slot, 50, y, 1.5, .37, .95, "InCubic")
+        frame(t+1, slot, 100-x, y, .8, .58, 1.3, "OutQuart")
+        frame(239.5, slot, 50, 50, .78, .8, 2, "InOutCubic")
+    for t, slot in [(232, 1), (233, 2), (234.5, 6), (235, 1), (236, 4), (237, 5), (239, 2)]:
+        front(t, slot)
+    leave(241.6, 3, 4, 5, 6)
     frame(242, 1, 50, 50, 1.4, 1.05, 1.3, "OutQuart")
-    frame(242, 2, 50, 50, 1.4, 1.05, 1.3, "OutQuart")
-    # The bass disappears at 244. Leave the last four beats to the singer.
+    frame(243, 2, 50, 50, 1.4, 1.05, .9, "OutQuart")
     shade(244, INK, 80, 1)
 
 
@@ -442,9 +465,8 @@ def verse():
     shade(136, WINE, 85, 8)
     frame(140, 1, 50, 50, .69, .68, 5)
     frame(140, 2, 50, 50, .69, .68, 5)
-    fx(146, 147.85, "Aberration", 70)
     # The shouted phrases open the stack like shutters around the middle.
-    hit(148, ROSE, 30)
+    hit(148, RED, 30)
     fx(148.9, 149.55, "RadialBlur", 47, .14)
     hit(151, ICE, 19, .9)
     front(148, 1)
@@ -458,7 +480,6 @@ def verse():
     shade(160, BLUE, 86, 4)
     front(160, 2)
     photo(162, 73, 19)
-    fx(163, 164.7, "GlitchObstruction", 100, .2)
     frame(164, 1, 50, 49, 1.53, 1.25, 5)
     frame(164, 2, 50, 49, 1.39, 1.02, 5)
     for slot, x in [(3, 78), (4, 22)]:
@@ -476,24 +497,32 @@ def verse():
         size(188.5, slot, 1.36, .52, 4)
     front(186, 2)
     shade(188, PLUM, 87, 5)
-    # The vocal is cut into smaller pieces. Pull the windows into a single
-    # diagonal stack before the returning break opens in six directions.
-    for slot in range(1, 7):
-        x, y = 25+(slot-1)*10, 69-(slot-1)*8
-        if slot > 2:
-            enter(194+(slot-3), slot, 50, 49, .63, .57, d=1)
-        frame(198, slot, x, y, .73, .7, 6)
-        frame(205+(slot-1)*.5, slot, 50, 50, .77, .78, 8)
-    front(198, 6, 5, 4, 3, 2, 1)
+    # Bass turns syncopated here (0, 1.5, 3). Break the stack into six
+    # separate lanes and exchange the foreground on the chopped vowels.
+    for slot, start, x, y in [(3, 193.5, 21, 59), (4, 195, 71, 26),
+                              (5, 196, 64, 69), (6, 197.5, 34, 31)]:
+        enter(start, slot, x, y, .54, .52, d=.65)
+    for b, slot, x, y, w, h, d in [
+        (193.5, 1, 35, 38, 1.03, .95, 1.3), (195, 2, 65, 60, 1.03, .98, 1.25),
+        (196, 1, 24, 49, .72, 1.31, 1), (197.5, 2, 76, 49, .76, 1.33, 1.1),
+        (199, 3, 74, 68, .77, .66, 2.2), (200, 4, 27, 65, .81, .81, 1.9),
+        (201.5, 1, 49, 55, 1.57, .61, 1.45), (203, 2, 40, 47, 1.18, .71, 1),
+        (204, 5, 24, 35, .59, .79, 1.45), (204.5, 6, 71, 69, .71, .63, 1.7),
+        (205.5, 1, 73, 40, .7, .76, 1.35), (207, 2, 46, 65, 1.38, .76, 1),
+    ]:
+        front(b, slot)
+        frame(b, slot, x, y, w, h, d, "OutCubic")
+    for j, slot in enumerate((3, 6, 4, 2, 5, 1)):
+        t = [208, 209.5, 211, 212, 212.5, 213.5][j]
+        front(t, slot)
+        frame(t, slot, 50, 50, .77, .78, 1.35, "InOutCubic")
     move(199, 7, 48, 18, 5)
     move(204, 7, 52, 18, 4)
     move(208, 7, 50, 50, 5)
-    front(207, 1)
-    photo(204, 25, 69)
+    photo(204, 27, 65)
     leave(215.5, 3, 4, 5, 6)
     for slot in (1, 2):
         size(215, slot, .46, .86, .9, "InCubic")
-    fx(214.5, 215.9, "GlitchObstruction", 100, .1)
 
 
 def bridge():
@@ -534,9 +563,10 @@ def refrains():
     size(312, 1, 1.5, 1.18, 8)
     move(312, 1, 45, 49, 8)
     move(312, 7, 45, 49, 8)
-    for slot in (1, 7):
-        move(320, slot, 54, 51, 9)
-        move(329, slot, 50, 50, 10)
+    move(320, 1, 55, 54, 7)
+    move(329, 1, 50, 50, 6)
+    move(320, 7, 53, 48, 5)
+    move(329, 7, 50, 50, 4)
     size(328, 1, 1.56, .76, 8)
     size(336, 1, 1.34, 1.2, 4)
     shade(336, PLUM, 86, 6)
@@ -553,43 +583,55 @@ def refrains():
     front(364, 1)
     for slot, y in [(1, 69), (2, 18)]:
         frame(364, slot, 50, y, 1.52, .43, 5)
-    fx(373.75, 375.85, "Aberration", 64)
-    hit(376, ROSE, 31, 2)
+    hit(376, RED, 31, 2)
     shade(376, WINE, 89, 2)
     front(376, 2)
-    for slot, sign in [(1, -1), (2, 1)]:
-        frame(376, slot, 50+sign*25, 50, .82, 1.43, 4, "OutCubic")
-        for j in (1, 2):
-            echo = slot + j*2
-            enter(380+j, echo, 50+sign*25, 50, .82, 1.43, d=0)
-            frame(380+j, echo, 50+sign*(25-j*8), 50, .82, 1.43-j*.27, 5)
-            frame(390+j, echo, 50+sign*25, 50, .82, 1.43, 5)
-            leave(395+j, echo)
+    frame(376, 1, 23, 45, .71, 1.28, 1.45, "OutCubic")
+    frame(376.5, 2, 68, 52, 1.04, 1.25, 1.78, "OutCubic")
+    for slot, b, x, y in [(3, 377, 50, 71), (4, 379, 50, 21),
+                          (5, 381, 71, 48), (6, 382, 29, 48)]:
+        enter(b, slot, 50, 48, .67, .62, d=.56)
+        frame(b+.56, slot, x, y, 1.33 if slot < 5 else .58,
+              .44 if slot < 5 else 1.48, 1.25, "OutCubic")
+    frame(380, 1, 40, 66, 1.14, .6, 1.45, "OutCubic")
+    frame(382, 2, 57, 29, 1.2, .69, 1.55, "OutCubic")
+    for j, slot in enumerate((5, 3, 1, 4, 6, 2)):
+        t = 384+j*.5
+        frame(t, slot, 50, 49, 1.47, 1.22, 1.42, "InCubic")
+        front(t, slot)
+    leave(388, 3, 4, 5, 6)
+    frame(392, 1, 24, 50, .78, 1.35, 1.42, "OutQuart")
+    frame(393, 2, 74, 50, .81, 1.2, 1.35, "OutQuart")
+    frame(394.5, 1, 49, 68, 1.48, .52, 1.53, "OutCubic")
+    frame(396, 2, 52, 27, 1.32, .58, 1.4, "OutCubic")
     photo(384, 75, 50)
     # Bass drops out for four beats before each of these returns.
     for cut in (388, 420):
         shade(cut, INK, 76, .75)
-        hit(cut+4, ROSE, 22)
+        hit(cut+4, RED, 22)
         size(cut+4, 7, 1.85, 1.85, .55, "OutCubic")
         size(cut+4.55, 7, 1.76, 1.76, 2)
     shade(392, PLUM, 85, 6)
-    for slot, y in [(1, 19), (2, 70)]:
-        frame(397, slot, 50, y, 1.63, .48, 7)
-    hit(403, ROSE, 16)
+    frame(398, 1, 68, 55, .83, 1.25, 1.27, "OutCubic")
+    frame(399.5, 2, 32, 49, .93, 1.13, 1.4, "OutCubic")
+    frame(401, 1, 50, 19, 1.63, .48, 1.85, "OutCubic")
+    frame(402.5, 2, 50, 70, 1.63, .48, 1.5, "OutCubic")
+    hit(403, RED, 16)
     for slot, sign in [(1, -1), (2, 1)]:
         arc(405, slot, [(0, 50, 44.5+25.5*sign), (6, 50-sign*22, 50),
                         (12, 50, 44.5-25.5*sign), (18, 50+22*sign, 50)])
         size(405, slot, .91, 1.29, 6)
         size(411, slot, 1.43, .48, 6)
         size(417, slot, .91, 1.29, 6)
-        frame(424, slot, 50, 50, 1.5, 1.27, 9)
-        frame(433, slot, 50, 50, .76, .69, 7)
+        frame(424+slot-1, slot, 50, 50, 1.5, 1.27, 1.65, "OutCubic")
+        frame(427+slot-1, slot, 50+sign*21, 49, .86, 1.32, 1.65)
+        frame(430.5+slot-1, slot, 50, 48+sign*21, 1.46, .55, 1.6)
+        frame(434+slot-1, slot, 50, 50, .76, .69, 1, "InCubic")
     front(411, 1)
     front(417, 2)
     shade(416, WINE, 88, 7)
     shade(424, WINE, 88, .75)
     size(428, 7, 1.56, 1.56, 9)
-    fx(437, 439.75, "GlitchObstruction", 100, .15)
 
 
 def finale():
@@ -600,38 +642,48 @@ def finale():
     front(440, 2, 1)
     impact(440, 2, (1.68, 1.35), (.7, .62), .5, 1.5)
     size(440, 1, .7, .62, 1.6)
-    for i in range(6):
-        slot, side = i+1, 1 if i % 2 else -1
-        delay = (i//2)*.6
+    # Distinct attacks and trajectories. The top and bottom runners cut
+    # through the twins while the middle pane plays the syncopated kick.
+    lanes = [
+        (442, [(444, 26, 49), (447, 41, 23), (450, 76, 49), (453, 55, 72)]),
+        (442.5, [(445, 74, 60), (448, 50, 38), (451, 23, 66), (453.5, 31, 25)]),
+        (443, [(445.5, 45, 71), (449, 76, 66), (451, 53, 40), (453, 22, 44)]),
+        (444, [(446, 34, 28), (449, 65, 24), (451.5, 46, 66), (454, 77, 56)]),
+        (445, [(447, 74, 47), (449, 58, 70), (452, 33, 49), (454, 66, 25)]),
+        (446.5, [(448, 27, 48), (450.5, 55, 29), (453, 75, 51)]),
+    ]
+    for i, (t, points) in enumerate(lanes):
+        slot = i+1
         if i >= 2:
-            enter(442+delay, slot, 50, 50, .7, .62, d=0)
-        sweep = [(0, 50, 50), (2, 78, 48), (4.5, 57, 21), (7, 23, 42),
-                 (9.5, 44, 73), (12.5, 50+side*(i-2.5)*11, 49)]
-        arc(442+delay, slot, [(t, 50+side*(x-50), y) for t, x, y in sweep])
-        # Change from a horizontal bank to a crossing diagonal on the bass break.
+            enter(t, slot, 50, 50, .63, .56, d=.6)
         x = 50+(i-2.5)*11
+        arc(0, slot, [(t, 50, 50), *points, (456, x, 49)])
+        # Change from a horizontal bank to a crossing diagonal on the bass break.
         frame(456, slot, x, 48, .37, 1.54, 1.25, "OutQuart")
         frame(458+i*.25, slot, 100-x, 22+10*i, .64, .59, 4.5, "InOutCubic")
         frame(464, slot, x, 72-10*i, .68, .62, 4, "InOutCubic")
         frame(468, slot, 50, 49, 1.49, .21, 2, "InCubic")
-    front(447, 6, 5, 4, 3)
-    hit(447, ROSE, 18, 1.25)
+    for t, slot in [(443, 1), (445, 2), (447, 6), (448, 4), (449, 2), (450.5, 3),
+                    (452, 1), (453, 5), (454.5, 6)]:
+        front(t, slot)
+    impact(445, 2, (.51, 1.04), (.7, .62), .28, .86)
+    impact(448, 4, (1.12, .32), (.63, .56), .29, 1.3)
+    impact(452, 1, (1.1, .45), (.7, .62), .32, 1.38)
+    hit(447, RED, 18, 1.25)
     photo(449, 23, 42)
-    fx(453.75, 455.8, "Aberration", 84)
     front(456, 3, 4)
     shade(456, PLUM, 84, .5)
     hit(456, LILAC, 25)
     front(461, 1, 6)
     front(466, 5, 2)
-    hit(464, ROSE, 20)
+    hit(464, RED, 20)
     shade(464, WINE, 89, 1.5)
     leave(470, 3, 4, 5, 6)
-    fx(470.25, 471.5, "GlitchObstruction", 100, .12)
     # A two-beat suspension before the drum fill. The wings spring from
     # the centre, followed by the corners, and trade sides in pairs.
     size(470, 1, .39, .21, 1, "OutExpo")
     size(470, 2, .39, .21, 1, "OutExpo")
-    hit(472, ROSE, 38, 1.5)
+    hit(472, RED, 38, 1.5)
     fx(472, 472.75, "RadialBlur", 55, .2)
     front(472, 1, 2)
     for i in range(6):
@@ -650,7 +702,6 @@ def finale():
     front(479, 6, 3, 4, 5)
     shade(480, INK, 79, .6)
     photo(481, 24, 72)
-    fx(486.75, 487.92, "GlitchObstruction", 100, .1)
     hit(488, ICE, 35)
     shade(488, BLUE, 89, .5)
     front(488, 1)
@@ -659,12 +710,13 @@ def finale():
         angle = i * math.pi / 3
         ring = [(0, 50, 50)]
         for j in range(9):
-            a = angle - j*math.pi/8
+            a = angle + (1 if i % 2 else -1)*j*math.pi/8
             ring.append((1.75+j*.75, 50+27*math.cos(a), 49+24*math.sin(a)))
         ring.append((10, 50, 50))
         arc(488, i+1, ring)
-    front(492, 4, 5, 6)
-    hit(496, ROSE, 22)
+    for t, slot in [(489, 3), (490.5, 5), (492, 4), (493, 1), (494.5, 6), (496, 2)]:
+        front(t, slot)
+    hit(496, RED, 22)
     shade(496, INK, 84, 5)
     leave(498, 3, 4, 5, 6)
     front(498, 2)
@@ -675,6 +727,142 @@ def finale():
     size(500, 7, 1.8, 1.8, 3.75)
     leave(504.5, 1, d=.75)
     shade(504.5, INK, 0, 2.5)
+
+
+# Snapshots of the percussion in song.ogg. Each digit is the relative
+# energy of a 1/16-beat slice (~20 ms), combining bass, mids and transients.
+# Kept in the score so rebuilding doesn't require NumPy or a decoder.
+BREAKS = [
+    # beat, length, waveform, last audible word to leave on the backdrop
+    (39.5, 0.65, "487868744789998654331000", "time"),
+    (54.5, 0.84, "653333315898987654433320", "time"),
+    (78.75, 0.62, "553054433211344320007999", ""),
+    (86.75, 1.08, "331044443442557958758877", "do"),
+    (90.5, 0.66, "756554205556962146656766", ""),
+    (95.35, 0.61, "431265352006569764677434", ""),
+    (101.5, 0.56, "635213005524245596442322", "know"),
+    (107, 0.7, "453596205664576547655245", ""),
+    (110.5, 1.25, "953211014564953234433410", ""),
+    (118.5, 1.26, "976544343333332033332000", "do"),
+    (132, 0.85, "578888764300578999775310", ""),
+    (148, 1.5, "698889862110388768862001", ""),
+    (163, 1.1, "785899416212100045755543", "look"),
+    (177, 0.8, "784887427222000079698852", ""),
+    (185.5, 1.18, "476966433211000044344110", "phone"),
+    (196.5, 1.15, "578966546433320057778863", ""),
+    (201.5, 0.74, "488987654321221232222210", ""),
+    (205.5, 0.82, "699897656511331044433443", ""),
+    (209.5, 0.86, "599697734310221233312211", ""),
+    (214.5, 1.35, "133333305998876059887650", "do"),
+    (218.5, 0.6, "947553204537963156755755", ""),
+    (223.35, 0.62, "310253251015569763676224", ""),
+    (229, 0.63, "269077669675221179482578", "you"),
+    (236, 0.87, "699786786284732086666545", ""),
+    (242.5, 1.05, "546532234547962056754654", "you"),
+    (373.75, 1.5, "668664445520565555326897", ""),
+    (387.5, 1.25, "548962228765433221001121", "something"),
+    (404, 0.98, "301114458963554867788788", "hurt"),
+    (420.5, 0.84, "798820046565466776676375", "worse"),
+    (437, 2.22, "777676985984657602343756", "her"),
+    (442.5, 1.1, "943342303424432435335443", "won't"),
+    (446.5, 0.87, "962123347552542445026330", ""),
+    (453.5, 1.52, "734164138402476496425545", ""),
+    (459.5, 0.79, "556156303967955853657401", ""),
+    (466.5, 1.25, "943230003300210145424541", ""),
+    (470.25, 1.3, "773395334211111000000011", ""),
+    (475.5, 0.68, "100000216969687385598776", ""),
+    (478.5, 0.79, "963311104334842431644542", ""),
+    (483, 0.96, "466642343223200068899875", ""),
+    (486.75, 1.19, "334359786745642140118750", ""),
+    (490.5, 0.83, "543044549755342244232544", ""),
+    (495.5, 1.08, "436688868630574496584555", ""),
+    (499, 0.53, "975576344271254256306636", "you"),
+]
+
+
+def percussion():
+    # The kick changes the wash. Leave at least two beats between full-screen
+    # pulses. Faster notes use the individual panes and the torn waveform.
+    accents = [
+        (28, 19), (32, 29), (36, 18), (44, 21), (48, 33), (52, 17), (60, 30),
+        (64, 23), (68, 30), (72, 19), (76, 27), (80, 33), (83, 20),
+        (91, 27), (94, 21), (99, 32), (102, 19), (107, 30), (110, 22),
+        (115, 26), (120, 22), (124, 16), (132, 24), (136, 22), (140, 17),
+        (144, 26), (154, 21), (156, 29), (160, 26), (164, 32), (168, 25),
+        (172, 29), (180, 26), (184, 23), (187, 32), (192, 23), (195, 25),
+        (199, 30), (201.5, 19), (204, 31), (207, 24), (209.5, 29), (212, 34),
+        (219, 28), (222, 24), (227, 30), (230, 21), (235, 32), (238, 26),
+        (243, 27), (336, 22), (340, 15), (344, 21), (348, 18), (352, 24),
+        (356, 21), (360, 31), (364, 23), (368, 34), (372, 20), (380, 22),
+        (384, 32), (387, 21), (395, 22), (398, 27), (400, 19), (406, 25),
+        (408, 32), (411, 23), (414.5, 26), (417, 30), (427, 26), (430, 26),
+        (432, 31), (435, 22), (443, 29), (450, 24), (452, 32), (454, 21),
+        (458, 25), (460, 29), (462, 22), (466, 27), (468, 32), (475, 24),
+        (477.5, 28), (480, 20), (482, 30), (484, 28), (486, 20), (491, 29),
+        (493, 24), (500, 21), (503.83, 33),
+    ]
+    for b, power in accents:
+        hit(b, RED, power, .94 if power > 25 else .66)
+
+    # The distortion needs detail to pull apart. Draw the spectrum and
+    # afterimages ONLY in room 3. The live vocal always stays above them.
+    def layer(uid, a, b, text, x, y, scale, tint, fade=0):
+        cue(a, "FloatingText", rooms=[3], id=uid, text=text, textPosition=[x, y],
+            font="Flash", color=tint, outlineColor="00000000", size=scale,
+            mode="FadeOut" if fade else "HideAbruptly", fadeOutDuration=fade)
+        cue(b-fade, "AdvanceText", id=uid)
+
+    for i, (a, length, spectrum, word) in enumerate(BREAKS):
+        b = a+length
+        base = 10000+i*32
+        # The individual columns read from left to right on the attack.
+        y = (25 if i % 2 else 73) if word else (51, 30, 67)[i % 3]
+        for j, value in enumerate(spectrum):
+            offset = 0 if word else (j-11.5) * (0, 1.24, -.85)[i % 3]
+            layer(base+j, a+.012*j, b, "|", 4+4*j, round(y+offset, 2), 9+int(value)*7,
+                  "FF213FBB" if int(value) > 4 else "FF7B8977")
+        if word:
+            side = 1 if i % 2 else -1
+            point = min(101, 850//len(word))
+            for k, tint in enumerate(["31EBFF55", "FF002A88"]):
+                layer(base+24+k, a+.06*k, b, word.upper(), 50+side*(5-k*9),
+                      100-y+3*k, point, tint, .17)
+        fx(a, b, "Aberration", 155 if word else 110, .06)
+        fx(a, a+length*.74, "GlitchObstruction", 100, .055)
+        if length >= 1:
+            fx(a+.15, b, "VHSRewind", 65, .09)
+            fx(a, a+.34, "Mosaic", 84, .12)
+        elif i % 2:
+            fx(a+.09, b, "WavyRows", 75, .1)
+        else:
+            fx(a, b, "ScreenWaves", 98, .08)
+
+
+def sing_motion():
+    # Window 7 follows the vocalist, including the off-grid consonants. The
+    # frame carrying the native caption is free to follow the drums instead.
+    for onset in [31.83, 47.83, 59.83, 67.83, 79.83, 87.83, 119.83,
+                  152, 159, 168, 176, 184, 192, 215.83]:
+        impact(onset, 7, (1.83, 1.83), (1.62, 1.62), .24, 1.08)
+    for b in (256, 264, 272, 280):
+        # The backing sample enters just below the held lead line.
+        impact(b+6, 7, (1.66, 1.66), (1.51, 1.51), .37, .62)
+    for b in (328.88, 339.06, 346.5, 354.48, 363, 371.88, 379, 389.32,
+              395.88, 403.06, 410.5, 418.48, 427):
+        impact(b, 7, (1.84, 1.84), (1.76, 1.76), .23, .7)
+    for b, x, y, duration in [
+        (26, 44, 54, 3), (31, 51, 49, 1.5), (35, 50, 50, 3),
+        (75, 55, 51, 1.7), (78.8, 50, 50, 1.15),
+        (112, 44, 47, 2), (116.5, 50, 50, 1.6),
+        (136, 55, 48, 3), (143, 48, 52, 2), (148, 50, 50, 2),
+        (160, 45, 52, 2), (166, 53, 48, 2), (169, 50, 50, 2),
+        (223, 49, 53, 4), (230, 53, 47, 2), (237, 50, 50, 5),
+        (341, 55, 51, 4), (346.5, 47, 48, 3), (355, 50, 50, 4),
+        (379, 46, 52, 3), (387.5, 53, 48, 2), (393, 50, 50, 3),
+        (408, 53, 52, 3), (414, 47, 49, 4), (421, 50, 50, 3),
+        (438, 50, 56, 1.5), (440, 50, 50, 2),
+    ]:
+        move(b, 7, x, y, duration, "OutCubic")
 
 
 def write_chart():
@@ -688,7 +876,8 @@ def write_chart():
         if e.get("y") == 0:
             assert e["type"] == "SetWindowContent"
         if "rooms" in e:
-            assert e["rooms"] == ([0] if e["type"] == "FloatingText" else [3])
+            live_word = e["type"] == "FloatingText" and e["id"] < 10000
+            assert e["rooms"] == ([0] if live_word else [3])
         beat = (e["bar"]-1) * BARSIZE + e["beat"]-1
         end = beat + e.get("duration", e.get("easingDuration", 0))
         assert 0 <= beat and OFFSET_MS/1000 + end*60/BPM < END, e
@@ -708,4 +897,6 @@ if __name__ == "__main__":
     refrains()
     finale()
     vocals()
+    sing_motion()
+    percussion()
     write_chart()
