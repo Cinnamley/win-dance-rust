@@ -1,0 +1,29 @@
+name: Build Windows player and Studio
+on:
+  push:
+    branches: [build/windows-032-studio]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup update stable --no-self-update
+      - run: rustup target add wasm32-unknown-unknown --toolchain stable
+      - run: cargo +stable build --locked --release --bin WindowDance
+      - run: cargo +stable build --locked --manifest-path studio/Cargo.toml --target wasm32-unknown-unknown --release
+      - run: |
+          python studio/bundle.py
+          Copy-Item target/release/WindowDance.exe bin
+          Copy-Item studio/target/wasm32-unknown-unknown/release/dance_preview.wasm bin
+          Copy-Item maps bin/maps -Recurse
+          Copy-Item LICENSE,JIZURA-NOTICE.txt bin
+          bin/WindowDance.exe --test --map still-shining
+          if ($LASTEXITCODE) { throw 'Still Shining test failed' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Windows-x64
+          path: bin/
+      - run: cargo +stable test --locked --release --lib --bin WindowDance
