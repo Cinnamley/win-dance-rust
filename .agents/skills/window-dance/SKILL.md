@@ -1,34 +1,52 @@
 ---
 name: window-dance
-description: Create, edit, and test cinematic Window Dance maps for this Rust player. Use for song mapping, continuous window choreography, BPM and offsets, fullscreen effects, native title bars and word-timed lyrics.
+description: Dựng và kiểm tra map Window Dance Rust cho một bản thu mới. Dùng khi cần chuyển động kiểu Still Shining, tách và ghép cửa sổ, căn nhịp trống, căn lời từng từ, chỉnh BPM, offset hoặc hiệu ứng fullscreen.
 ---
 
-# Window Dance
+# Window Dance · Tách, chuyển động, hợp lại
 
-Work from the repository root containing `engine/src` and `maps`. For a new song, create a new folder. Keep the engine, existing songs and `maps/default.txt` intact unless the user asks to change them. Only choreograph windows created by this player.
+Làm từ gốc repo chứa `engine/src` và `maps`. Đọc [định dạng map](references/map.md) trước khi viết sự kiện. Tạo thư mục mới cho bài mới, giữ nguyên bản thu, map gốc, engine và `maps/default.txt` trừ khi Cin yêu cầu sửa. Chỉ biên đạo cửa sổ của trình phát.
 
-Read [Map format and choreography](references/map.md) before writing events. Use a case-sensitive JSON reader. The keys `Tag` and `tag` have different meanings.
+## Đọc chuyển động trong Still Shining
 
-## Default direction for this project
+Mở `maps/still-shining/chart.json`. Bản mẫu chạy 180 BPM, 8 phách mỗi ô, offset 0. Ký hiệu 35.1¾ bên dưới nghĩa là ô 35, phách 1,75. Các mốc là thời điểm bắt đầu lệnh.
 
-Unless the user specifies another direction, follow the cinematic pacing of `maps/still-shining/chart.json` and the implementation in `maps/nimbasa-core/chart.json` (V4). Inspect a transition, a vocal phrase and a release from those maps. Still Shining uses different room routing. Follow the fullscreen rule below even when a reference uses effects on side windows. Use `first-dance` only for basic syntax.
+| Ô và phách | Cách các khung phối hợp |
+|---|---|
+| 34.8 | Đặt khung 4–7 trùng tâm tại [20,70]. Người xem thấy một cụm. |
+| 35.1¾ → 35.4 | Lần lượt bung ở 1,75 / 2,5 / 3,25 / 4. Đích xen kẽ [35,30], [50,70], [65,30], [80,70]. Mỗi lượt dài 1 phách nên hai lượt kề nhau chồng ¼ phách. Khung cuối dùng ShakePer. |
+| 35.5 → 35.7¼ | Lần lượt đưa Y về 50, giữ khoảng cách ngang. |
+| 36.1 → 36.3¼ | Vào Ellipse lệch pha quanh [50,50]. |
+| 36.7 → 36.8 | Cả bốn cùng Move về giữa trong một phách. Điểm nhấn là lúc chạm nhau ở phách 8. |
 
-- Plan shots from the music. Alternate a quiet opening, buildup, movement led by one window, a clear vocal focus, and a deliberate release where the arrangement supports them. Change framing on phrase boundaries. Give returning sections a new entrance, direction or foreground. Avoid looping the same formation, countdowns, arbitrary symbols and repeated title cards.
-- **Fullscreen effects only.** Set `primaryBackdrop:true` and `smoothMoves:true`. Reserve window 0 for a transparent fullscreen backdrop and explicitly route it to room 3 at beat one. Keep all VFX, flashes including background fills, filters, color changes and camera moves in room 3. Never route a smaller window to it. Leave window 0 unresized and stationary.
-- Use windows 1–7 for clean typography, native title bars and movement. Stage entrances, overlaps, title changes, exchanges of foreground and regrouping. Use a reusable `win` tag for a recurring movement phrase. Keep supporting windows free of beat-by-beat resizing, shakes, rapid changes of direction and repetitive bouncing.
-- Keep velocity through intermediate points. Use phase-continuous arcs or a smooth curve sampled as short linear moves. Vary timing between lead and followers. Reserve easing to rest for intentional landings. Leave space to read and let the scene settle before the next cut.
-- For vocals, find matching lyrics when available and check them against the supplied recording. Otherwise transcribe audible words from the track. Time the words to the actual remix, including cuts, repeats and held syllables. Skip unclear fragments. Keep native captions at or behind the revealed word. Instrumentals need no invented lyrics.
+Ở 180 BPM, ¾ phách bằng 250 ms. Chỉ dùng lại nhịp lệch này khi nghe thấy nhóm nhấn tương ứng. Đối chiếu thêm đoạn đổi vai ở ô 19 và cách dựng lời trong `maps/all-the-time/rebuild.py`. Phân tích riêng các lớp Move, Resize, HideWindow, ReorderWindows, chữ và FX, kể cả sự kiện được gọi qua tag. Ghi lại khung nào dẫn, khung nào đáp, lúc bung, lúc dừng và lúc nhập.
 
-## Build a dance from music
+## Lập mốc theo bản thu đích
 
-1. Establish the tempo, meter, first downbeat and song duration from the supplied track or the user's beat grid. Check the first, middle and final phrases for drift. For an unknown tempo, measure the elapsed seconds between two downbeats spanning N beats and use `60 * N / seconds`. Identify verse, build, drop and release by listening or inspecting the audio. Avoid claiming a musical section based on a timer alone.
-2. If needed, convert the supplied audio to a separate Ogg Vorbis file, preserve the original and verify duration and alignment. For a new song, supply measured timing to the generator. It creates a fullscreen layer and two moving windows. Replace the starter choreography with shots tailored to the recording.
+1. Nghe đúng bản phối. Đo thời lượng, phách đầu, số phách mỗi ô và BPM. Nếu N khoảng phách kéo dài Δt giây thì BPM = 60 × N / Δt. Kiểm tra ít nhất đầu, giữa và cuối bằng transient rõ. Giữ bản gốc khi chuyển sang OGG Vorbis, đo lại trên OGG thực sự phát.
+2. Ghi bảng mốc theo giây gồm đầu câu, kick/snare, khoảng nghỉ, điểm rơi, bắt đầu từng từ và kết thúc giọng. Khi có stem trống và vocal, giữ chung mốc 0 với bản mix. Không cắt khoảng lặng độc lập. Không cần tách stem nếu nghe rõ bản mix.
+3. Đặt `offsetMs` bằng thời gian phách 1 ô 1 tính từ đầu file, đơn vị ms. Với thời điểm t giây, tính b = (t − offsetMs/1000) × BPM/60, bar = floor(b/meter)+1, beat = b % meter + 1. Giữ phách lẻ. Nếu giọng vào trước phách đầu, dời gốc lùi nguyên ô và tính lại mọi mốc. Engine cộng offset một lần.
+4. Nếu mọi điểm cùng lệch một lượng, sửa offset. Nếu độ lệch tăng dần, đo lại BPM và số khoảng phách. Nếu tempo thay đổi, giữ một BPM làm hệ tọa độ của engine và chuyển từng mốc giây thực sang phách lẻ. Không ép giọng hát vào lưới trống.
 
-```powershell
-python .agents/skills/window-dance/scripts/new_map.py my-song "D:\Music\song.ogg" --bpm 120 --meter 4 --offset-ms 125 --title "My Song"
-```
+## Dựng cảnh mới
 
-3. Edit `maps/my-song/chart.json`. Start moves early enough to land on musical cues. Keep windows on screen except for intentional exits. Resolve the lead at center, hide supporting windows and fade the overlay before EOF. Avoid rapid fullscreen strobing.
+- Mở bằng một khung dẫn. Đặt khung phụ cùng tâm, kích thước và tiêu đề trước khi hiện. Cho khung dẫn đứng trên cùng. Lúc nhạc mở, bung từng khung theo tiếng đáp. Chọn 2 khung cho hỏi–đáp, 4 cho hợp âm dày. Dành khoảng trống cho lời. Đổi hướng hoặc đổi vai khi điệp khúc lặp.
+- Đích phải chạm nhịp. Nếu muốn nhập ở b và di chuyển d phách, phát Move ở b−d. Tách lệch pha, nhập đồng thời. Đưa các khung về cùng kích thước, tâm và kiểu viền. Chờ đến khi đã chồng khít mới ẩn khung phụ, để lại khung dẫn. Tránh lộ một khung ở góc mặc định lúc khởi tạo. Dừng chuyển động tuần hoàn bằng Move khi vào đoạn nhập.
+- Dùng quỹ đạo liền mạch, qua điểm trung gian bằng đường cong hoặc các Move Linear ngắn. Chỉ giảm tốc lúc đáp. Tránh giật, co giãn từng phách và lặp một đội hình cả bài. Đoạn nghỉ có thể chỉ giữ một khung đứng yên. Chừa thời gian thu cảnh trước khi hết nhạc.
+- Bật `primaryBackdrop` và `smoothMoves`. Khung 0 cố định toàn màn hình trong suốt, gán room 3 ngay từ đầu. Chỉ room 3 nhận nền, camera, flash và filter. Không resize khung 0 hoặc gán room 3 cho khung nhỏ. Giữ thanh tiêu đề thật trên khung nhảy. Chừa riêng một lớp lời không viền. Không sao chép nguyên routing của Still Shining.
+- Dùng `tag` thường cho định nghĩa cục bộ và `Tag` hoa khi chạy TagAction. Chỉ tái dùng cụm chuyển động khi nhạc có câu tương ứng. Dọn hiệu ứng sau mỗi câu, tránh nháy toàn màn hình liên tục.
+
+## Căn từng từ và ghép với nhảy
+
+Dùng lời khớp bản thu, ưu tiên lời và timestamp Cin đưa. Đối chiếu từng đoạn remix, từ lặp, lấy hơi, ngân và hát sớm. Bỏ chỗ không nghe rõ. Nếu chỉ có timestamp từng dòng, nghe lại để đánh dấu đầu từng từ. Báo rõ các mốc ước lượng. Nhạc không lời thì bỏ lớp chữ.
+
+Mỗi câu có id riêng. FloatingText hiện từ đầu ngay khi giọng vào. N−1 AdvanceText tiếp theo mở lần lượt các từ, thêm một AdvanceText khi dứt âm cuối để kết thúc. Giữ chữ trong lúc ngân. Không đổi tiêu đề trước giọng. Dùng dấu / để tách bước và giữ khoảng trắng sau dấu / khi cần. Nếu giọng vào sớm hơn kick, cho chữ hiện trước, khung đáp đúng kick. Không dùng một đồng hồ riêng chạy theo FPS.
+
+## Tạo bản nháp và kiểm tra
+
+Chạy `python .agents/skills/window-dance/scripts/phrase.py cues.json draft.json` với dữ liệu theo [mẫu](references/cues.json). Mẫu minh họa dùng thời gian giả định, hãy thay toàn bộ bằng mốc đã đo. Script tạo chart mới cho các đoạn tách–nhập và lời. Nó không tự nghe hay tự chép lời. `split` là các mốc bắt đầu bung, `join` là lúc nhập xong, `travel` là thời gian mỗi chuyển động tính bằng phách. Các mốc khác tính bằng giây trừ offsetMs. Mỗi cặp trong words gồm thời gian và phần chữ cần thêm, kể cả khoảng trắng. Đặt lines rỗng cho nhạc không lời.
+
+Đọc bản nháp, thêm các cảnh chuyển tiếp và điểm nhấn theo bài, rồi đặt chart.json cạnh bản nhạc trong thư mục map mới. Có thể dùng scripts/new_map.py để tạo khung map cơ bản thay thế. Nếu có DanceStudio.html, lặp A–B từ một ô trước đến một ô sau điểm nhập. Kiểm tra nhịp bằng tai, cả khi tắt R để tách chuyển động chart khỏi độ nảy thêm. Kiểm tra ở 1366×768 và 1920×1080 nếu có thể. Báo mốc nào đã nghe, đã xem, chỉ chạy timeline hoặc còn ước lượng.
 
 ## Check before playback
 

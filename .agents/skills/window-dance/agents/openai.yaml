@@ -1,4 +1,4 @@
 interface:
   display_name: "Window Dance"
-  short_description: "Cinematic window choreography with fullscreen effects"
-  default_prompt: "Use $window-dance to map my song with Still Shining pacing, flowing window motion, fullscreen-only effects and word-timed vocals. Check timing and render transitions."
+  short_description: "Tách và ghép cửa sổ theo nhịp, căn lời theo bản thu"
+  default_prompt: "Dùng $window-dance dựng bài này theo cách Still Shining tách và nhập cửa sổ. Đo nhịp riêng của bài, căn từng từ theo giọng, giữ nền trong suốt và kiểm tra các điểm rơi."

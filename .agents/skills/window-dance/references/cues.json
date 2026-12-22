@@ -1,0 +1,9 @@
+{
+  "title":"Split Study", "song":"song.ogg", "bpm":120, "meter":4, "offsetMs":125,
+  "duration":16,
+  "phrases":[
+    {"split":[2.125,2.5,2.875,3.25],"join":5.125,"travel":1},
+    {"split":[8.125,8.625],"join":10.125,"travel":1}
+  ],
+  "lines":[{"words":[[2.033,"Come"],[2.471," back"],[2.94," home"]],"end":4.81}]
+}
