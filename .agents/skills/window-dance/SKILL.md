@@ -1,11 +1,15 @@
 ---
 name: window-dance
-description: Dựng và kiểm tra map Window Dance Rust cho một bản thu mới. Dùng khi cần chuyển động kiểu Still Shining, tách và ghép cửa sổ, căn nhịp trống, căn lời từng từ, chỉnh BPM, offset hoặc hiệu ứng fullscreen.
+description: Dựng và kiểm tra map Window Dance Rust cho một bản thu mới. Dùng khi cần chuyển động kiểu Still Shining, bay xuyên mép, đổi cạnh ngoài màn hình, timeline độc lập, đổi kích thước từng khung, tách và ghép từng nhóm, căn nhịp trống, căn lời từng từ, chỉnh BPM, offset hoặc hiệu ứng fullscreen.
 ---
 
-# Window Dance · Tách, chuyển động, hợp lại
+# Window Dance · Biên đạo độc lập cho từng cửa sổ
 
 Làm từ gốc repo chứa `engine/src` và `maps`. Đọc [định dạng map](references/map.md) trước khi viết sự kiện. Tạo thư mục mới cho bài mới, giữ nguyên bản thu, map gốc, engine và `maps/default.txt` trừ khi Cin yêu cầu sửa. Chỉ biên đạo cửa sổ của trình phát.
+
+## Khi Cin yêu cầu tách hình và ghép mảnh
+
+Đọc [thư viện trigger Still Shining](references/Still-Shining-Triggers.md) và JSON 04, 06 trước khi lập map. Phân biệt ghép nội dung với chồng khung. Cho các cửa sổ nhìn các phần khác nhau của cùng room, phối hợp vị trí desktop, viewport, zoom, scale, cạnh neo và chuyển quyền hiển thị. Không ép các mảnh về cùng kích thước trước khi nối nếu đang mở rộng từng dải. Giữ các lệnh trùng phách theo đúng thứ tự. Dùng chart trực tiếp cho nhóm trigger phức tạp.
 
 ## Đọc chuyển động trong Still Shining
 
@@ -28,12 +32,29 @@ Mở `maps/still-shining/chart.json`. Bản mẫu chạy 180 BPM, 8 phách mỗi
 3. Đặt `offsetMs` bằng thời gian phách 1 ô 1 tính từ đầu file, đơn vị ms. Với thời điểm t giây, tính b = (t − offsetMs/1000) × BPM/60, bar = floor(b/meter)+1, beat = b % meter + 1. Giữ phách lẻ. Nếu giọng vào trước phách đầu, dời gốc lùi nguyên ô và tính lại mọi mốc. Engine cộng offset một lần.
 4. Nếu mọi điểm cùng lệch một lượng, sửa offset. Nếu độ lệch tăng dần, đo lại BPM và số khoảng phách. Nếu tempo thay đổi, giữ một BPM làm hệ tọa độ của engine và chuyển từng mốc giây thực sang phách lẻ. Không ép giọng hát vào lưới trống.
 
-## Dựng cảnh mới
+## Dùng cả không gian ngoài màn hình
 
-- Mở bằng một khung dẫn. Đặt khung phụ cùng tâm, kích thước và tiêu đề trước khi hiện. Cho khung dẫn đứng trên cùng. Lúc nhạc mở, bung từng khung theo tiếng đáp. Chọn 2 khung cho hỏi–đáp, 4 cho hợp âm dày. Dành khoảng trống cho lời. Đổi hướng hoặc đổi vai khi điệp khúc lặp.
-- Đích phải chạm nhịp. Nếu muốn nhập ở b và di chuyển d phách, phát Move ở b−d. Tách lệch pha, nhập đồng thời. Đưa các khung về cùng kích thước, tâm và kiểu viền. Chờ đến khi đã chồng khít mới ẩn khung phụ, để lại khung dẫn. Tránh lộ một khung ở góc mặc định lúc khởi tạo. Dừng chuyển động tuần hoàn bằng Move khi vào đoạn nhập.
-- Dùng quỹ đạo liền mạch, qua điểm trung gian bằng đường cong hoặc các Move Linear ngắn. Chỉ giảm tốc lúc đáp. Tránh giật, co giãn từng phách và lặp một đội hình cả bài. Đoạn nghỉ có thể chỉ giữ một khung đứng yên. Chừa thời gian thu cảnh trước khi hết nhạc.
-- Bật `primaryBackdrop` và `smoothMoves`. Khung 0 cố định toàn màn hình trong suốt, gán room 3 ngay từ đầu. Chỉ room 3 nhận nền, camera, flash và filter. Không resize khung 0 hoặc gán room 3 cho khung nhỏ. Giữ thanh tiêu đề thật trên khung nhảy. Chừa riêng một lớp lời không viền. Không sao chép nguyên routing của Still Shining.
+0–100 là phần nhìn thấy theo mỗi trục. Cho phép tâm và cả khung đi ra ngoài. Không ép tọa độ vào 0–100, không tự cộng lề theo nửa kích thước khung, không thu nhỏ khung để tránh mép. Y tăng từ dưới lên. Dùng mép màn hình như điểm cắt cảnh. Đặt mốc theo lúc viền đầu tiên xuất hiện hoặc viền cuối cùng biến mất nếu đó là điểm nhấn.
+
+Đọc thêm Still Shining ô 42–45. Đối chiếu chuyển động, kích thước và trạng thái hiện của từng y cùng lúc.
+
+- Ô 43 phách 7–8, hai tâm tách nhẹ về X 45 và 55 rồi phóng tới X −50 và 150 trong hai phách. Ô 44 phách 1, khung 4 đi lên từ dưới khi hai khung kia vẫn đang rời cảnh.
+- Ô 44 phách 3, hai khung đổi chỗ ngoài hình tại [25,150] và [75,−50]. Phách 4 chúng lao dọc ngược chiều nhau. Phách 6 chúng giật sang hai bên rồi nhập. Đổi vị trí tức thời khi đã khuất, tránh để lộ một bước nhảy giữa màn hình.
+- Ô 45 phách 2,5–5, bốn khung chờ ở X −50 hoặc 150, Y 10 hoặc 90 rồi lần lượt ló vào bốn góc cách nhau nửa phách. Phách 6 chúng bật chéo ra ngoài. Phách 6,75 lệnh thu đã ngắt chuyển động trước khi nó kết thúc. Cho phép ngắt quỹ đạo có chủ đích theo nhạc.
+- Dùng Move để đi hẳn ra, chờ hoặc đổi cạnh. Dùng Wrap cho cuộn liên tục như ô 42 phách 3. Giữ show=true khi cần tự xuất hiện lại. should_present bỏ vẽ khi khung nằm hoàn toàn ngoài hình nhưng engine vẫn tính chuyển động. Nếu đã HideWindow show=false thì phải bật lại.
+- Chọn cảnh xuyên cạnh theo tiếng nhạc, không lặp một lần qua mép mỗi ô. Cho khung khác tiếp quản khi khung dẫn rời hình. Giữ nền fullscreen và lớp lời theo vai trò riêng. Kiểm tra đủ các pha trong hình, cắt mép, khuất và tái xuất. Chỉ sửa khi khung mất ngoài dự kiến, bật sai cạnh hoặc trễ mốc. Không dùng số lần vượt biên bằng 0 làm tiêu chí đạt.
+
+## Viết timeline riêng cho từng cửa sổ
+
+Đoạn ô 34–36 là ví dụ cho một nhóm. Đọc cả chuyển động song song của khung 1. Tại 35.8 khung 1 kéo rộng bằng [2,null]. 35.8¾, khung 4–7 thu nhỏ. 36.1 / 1¾ / 2½ / 3¼, chúng lần lượt mở lên [0.5,0.5]. Trong lúc đó khung 1 thu ở 36.3 và mở lại ở 36.4. Ô 37 khung 1 nhỏ dần qua nhiều nhấn trong khi các khung khác còn làm việc riêng.
+
+- Trước khi viết event, lập bảng theo từng y gồm vai trò, mốc vào, hành trình, kích thước, lúc đổi vai, đối tác ghép và mốc ra. Ví dụ một khung đi dài theo bass, một khung đáp ngắn theo snare, khung thứ ba giữ nốt ngân qua ranh giới câu. Chỉ dùng vai trò có căn cứ trong bản thu.
+- Cho phép các câu chồng lấn. Khi một nhạc cụ nghỉ, kết thúc riêng cửa sổ của nó. Giữ quỹ đạo, độ lớn và vận tốc của các cửa sổ đang tiếp diễn. Tránh vòng lặp chia cả bài thành các đoạn dùng chung start, launch, close, end cho mọi y. Đổi số lượng khung hoặc đảo chiều cùng một đội hình vẫn có thể tạo cảm giác lặp.
+- Ghép cục bộ ngay tại tâm đích của khung nhận. Với mỗi khung thuộc nhóm, lùi giờ phát lệnh theo thời gian di chuyển riêng. Riêng khi chồng khung giống nhau, khớp vị trí, kích thước và kiểu viền ở điểm hẹn, kiểm tra đã chồng khít rồi ẩn khung phụ. Khung không tham gia tiếp tục chạy. Chỉ thu toàn bộ khi có điểm nghỉ hay kết thúc thật sự trong nhạc.
+- Dựng riêng đường biến thiên chiều rộng và chiều cao. Dùng WindowResize kéo ngang khi giọng ngân, thu dọc khi ngắt, mở từ mép khi khung đáp xuất hiện. Ví dụ [0.84,null] chỉ đổi rộng, [null,0.52] chỉ đổi cao. Có thể bắt đầu Resize giữa một Move dài. Giữ size khi cần đọc lời. Tránh một size chung suốt bài hoặc cả nhóm phồng lên cùng một nhịp liên tục.
+- Kiểm tra kích thước thực sau giới hạn của trình phát. Khung có viền tối thiểu 170 × 54 px trong display_rect, nên scale khác nhau vẫn có thể ra cùng kích thước. Dùng kích thước thật để tính lúc khung cắt qua mép.
+- Kiểm tra từng y sau khi bung tag. Nếu các khung thường xuyên cùng vào, cùng đổi hướng, cùng về giữa hoặc cùng đổi size, đối chiếu lại với các lớp âm thanh và sửa những lần đồng bộ thiếu chủ đích. So sánh trạng thái trước, trong và sau điểm ghép. Đếm trigger không chứng minh được chuyển động độc lập.
+- Bật `primaryBackdrop`. Chọn `smoothMoves:false` nếu cú bật cần giữ OutBack hoặc OutElastic. Khung 0 cố định toàn màn hình trong suốt, gán room 3 ngay từ đầu. Chỉ room 3 nhận nền, camera, flash và filter. Không resize khung 0 hoặc gán room 3 cho khung nhỏ. Giữ thanh tiêu đề thật trên khung nhảy. Chừa riêng một lớp lời không viền. Không sao chép nguyên routing của Still Shining.
 - Dùng `tag` thường cho định nghĩa cục bộ và `Tag` hoa khi chạy TagAction. Chỉ tái dùng cụm chuyển động khi nhạc có câu tương ứng. Dọn hiệu ứng sau mỗi câu, tránh nháy toàn màn hình liên tục.
 
 ## Căn từng từ và ghép với nhảy
@@ -44,7 +65,7 @@ Mỗi câu có id riêng. FloatingText hiện từ đầu ngay khi giọng vào.
 
 ## Tạo bản nháp và kiểm tra
 
-Chạy `python .agents/skills/window-dance/scripts/phrase.py cues.json draft.json` với dữ liệu theo [mẫu](references/cues.json). Mẫu minh họa dùng thời gian giả định, hãy thay toàn bộ bằng mốc đã đo. Script tạo chart mới cho các đoạn tách–nhập và lời. Nó không tự nghe hay tự chép lời. `split` là các mốc bắt đầu bung, `join` là lúc nhập xong, `travel` là thời gian mỗi chuyển động tính bằng phách. Các mốc khác tính bằng giây trừ offsetMs. Mỗi cặp trong words gồm thời gian và phần chữ cần thêm, kể cả khoảng trắng. Đặt lines rỗng cho nhạc không lời.
+Chạy `python .agents/skills/window-dance/scripts/phrase.py cues.json draft.json` với dữ liệu theo [mẫu](references/cues.json). Mẫu minh họa dùng thời gian giả định, hãy thay toàn bộ bằng mốc đã đo. Script tạo chart mới cho các đoạn tách–nhập và lời. Nó không tự nghe hay tự chép lời. Trong `tracks`, mỗi khóa 1–6 là một cửa sổ. Sắp mốc `t` theo giây tuyệt đối của bản thu. `xy` và `size` là đích, `move` và `resize` là thời lượng riêng tính bằng phách, mặc định 0. Đặt đủ xy và size trước khi hiện lần đầu. `front:true` đưa khung lên trước các khung nhảy. Để nguyên thuộc tính đang chạy bằng cách bỏ trường đó. Mẫu cho khung 1 và 2 bay xuyên hai cạnh rồi đổi trục ngoài hình. Dùng preset Move hoặc Wrap và chọn ease riêng từng mốc. Mẫu minh họa khung 1 và 2 nhập ở 6,83 giây trong khi khung 3 đi riêng từ 5,2 đến 9,2 giây. Chế độ phrases cũ chỉ để đọc dữ liệu cũ. Mỗi cặp trong words gồm thời gian và phần chữ cần thêm, kể cả khoảng trắng. Đặt lines rỗng cho nhạc không lời.
 
 Đọc bản nháp, thêm các cảnh chuyển tiếp và điểm nhấn theo bài, rồi đặt chart.json cạnh bản nhạc trong thư mục map mới. Có thể dùng scripts/new_map.py để tạo khung map cơ bản thay thế. Nếu có DanceStudio.html, lặp A–B từ một ô trước đến một ô sau điểm nhập. Kiểm tra nhịp bằng tai, cả khi tắt R để tách chuyển động chart khỏi độ nảy thêm. Kiểm tra ở 1366×768 và 1920×1080 nếu có thể. Báo mốc nào đã nghe, đã xem, chỉ chạy timeline hoặc còn ước lượng.
 

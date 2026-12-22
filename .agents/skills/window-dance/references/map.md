@@ -43,7 +43,7 @@ A map folder contains UTF-8 `chart.json` and its Ogg Vorbis song. Use one consta
 
 ## Window controls
 
-`y` selects a player window from 0 through 7. Coordinates use screen percentages from the lower left. The center is [50,50]. Window 0 starts visible on room 0 unless `primaryBackdrop` is true, which starts it as a fullscreen transparent room 1 backdrop. A resize of window 0 exits that mode unless its scale is [2.75,2.75]. Set `smoothMoves` true to replace OutBack and OutElastic on direct moves with non-overshooting curves.
+`y` selects a player window from 0 through 7. Coordinates use screen percentages from the lower left. The center is [50,50]. Negative values and values above 100 are valid. Keep trajectories beyond the viewport. See Still Shining bars 42–45 for exits and re-entry. Window 0 starts visible on room 0 unless `primaryBackdrop` is true, which starts it as a fullscreen transparent room 1 backdrop. A resize of window 0 exits that mode unless its scale is [2.75,2.75]. Set `smoothMoves` true to replace OutBack and OutElastic on direct moves with non-overshooting curves.
 
 | Event | Controls and practical use |
 | --- | --- |

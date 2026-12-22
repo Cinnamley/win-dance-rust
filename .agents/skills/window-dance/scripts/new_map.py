@@ -52,18 +52,26 @@ def create(args):
     for i, sign in [(1, -1), (2, 1)]:
         delay = (i-1) * landing / 2
         add(delay, "SetWindowContent", y=i, contentMode="Room", roomIndex=i)
-        add(delay, "WindowResize", y=i, scale=[0.58, 0.18], zoomMode="Fit", duration=0)
+        add(delay, "WindowResize", y=i, scale=[0.4, 0.21] if i == 1 else [0.32, 0.42], zoomMode="Fit", duration=0)
+        add(delay + landing * .15, "WindowResize", y=i, zoomMode="Fit",
+            scale=[.72, .28] if i == 1 else [.45, .57],
+            duration=landing * (.8 if i == 1 else .55), ease="InOutSine")
+        add(beats * (.53 if i == 1 else .64), "WindowResize", y=i, zoomMode="Fit",
+            scale=[.48, .44] if i == 1 else [.56, .19],
+            duration=landing * .4, ease="InOutSine")
         add(delay, "RenameWindow", y=i, action="Set", text=title)
         add(delay, "NewWindowDance", y=i, preset="Move",
-            position=[50 + 30*sign, 50 + 21*sign], easingDuration=0)
+            position=[50 + 100*sign, 50 + 21*sign], easingDuration=0)
         add(delay, "HideWindow", y=i, show=True, transparent=True, frameless=False)
-        add(delay, "NewWindowDance", y=i, preset="Sway",
+        add(delay, "NewWindowDance", y=i, preset="Move",
+            position=[50 + 30*sign, 50 + 21*sign], easingDuration=landing*.7, ease="OutCubic")
+        add(delay+landing*.7, "NewWindowDance", y=i, preset="Sway",
             position=[50 + 30*sign, 50 + 21*sign], angle=180 if sign > 0 else 0,
-            amplitude=60, frequency=1 / (2 * args.meter), subEase="InOutSine",
+            amplitude=38 if i == 1 else 26, frequency=1 / (i * args.meter), subEase="InOutSine",
             easingDuration=landing, ease="InOutSine")
-        add(0, "NewWindowDance", tag="win", y=i, preset="Move", position=[50, 50],
-            easingDuration=landing * 0.85, ease="InOutCubic")
-        add(landing * 0.9, "HideWindow", tag="win", y=i, show=False)
+        add(0, "NewWindowDance", tag="win", y=i, preset="Move", position=[50, 50] if i == 1 else [142, 112],
+            easingDuration=landing * (.85 if i == 1 else .55), ease="InOutCubic")
+        add(landing * (.9 if i == 1 else .6), "HideWindow", tag="win", y=i, show=False)
     add(beats-landing, "TagAction", Action="Run", Tag="win")
     add(beats-landing, "AdvanceText", id=1, fadeOutDuration=landing * 0.8)
     add(beats-landing, "CustomFlash", rooms=[3], background=True, endColor="0E2134",

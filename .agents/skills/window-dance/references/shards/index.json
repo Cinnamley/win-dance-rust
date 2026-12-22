@@ -1,0 +1,221 @@
+{
+  "source": "maps/still-shining/chart.json",
+  "sha256": "b848c2199a111eeb181e2c5f4a664afae519289f34964e3a8eae31c769aafd48",
+  "bpm": 180,
+  "meter": 8,
+  "clips": [
+    {
+      "name": "01-cross-halves",
+      "start": [
+        18,
+        7
+      ],
+      "stopExclusive": [
+        21,
+        5
+      ],
+      "fromSec": 47.333333,
+      "toSec": 54.666667,
+      "count": 77,
+      "types": {
+        "NewWindowDance": 18,
+        "SetVFXPreset": 31,
+        "InvertColors": 12,
+        "ReorderWindows": 1,
+        "CustomFlash": 2,
+        "FlipScreen": 1,
+        "SetWindowContent": 6,
+        "HideWindow": 3,
+        "WindowResize": 3
+      }
+    },
+    {
+      "name": "02-stagger-orbit",
+      "start": [
+        34,
+        6
+      ],
+      "stopExclusive": [
+        37,
+        1
+      ],
+      "fromSec": 89.666667,
+      "toSec": 96.0,
+      "count": 125,
+      "types": {
+        "CustomFlash": 14,
+        "SetWindowContent": 10,
+        "NewWindowDance": 32,
+        "SetVFXPreset": 26,
+        "WindowResize": 18,
+        "HideWindow": 19,
+        "ReorderWindows": 1,
+        "InvertColors": 5
+      }
+    },
+    {
+      "name": "03-slice-fan",
+      "start": [
+        39,
+        1
+      ],
+      "stopExclusive": [
+        40,
+        6
+      ],
+      "fromSec": 101.333333,
+      "toSec": 105.666667,
+      "count": 112,
+      "types": {
+        "CustomFlash": 6,
+        "NewWindowDance": 47,
+        "HideWindow": 12,
+        "WindowResize": 28,
+        "SetWindowContent": 17,
+        "ReorderWindows": 2
+      }
+    },
+    {
+      "name": "04-break-rejoin",
+      "start": [
+        43,
+        4
+      ],
+      "stopExclusive": [
+        44,
+        8
+      ],
+      "fromSec": 113.0,
+      "toSec": 117.0,
+      "count": 104,
+      "types": {
+        "NewWindowDance": 23,
+        "SetWindowContent": 20,
+        "WindowResize": 19,
+        "ReorderWindows": 1,
+        "SetVFXPreset": 23,
+        "HideWindow": 7,
+        "InvertColors": 8,
+        "CustomFlash": 3
+      }
+    },
+    {
+      "name": "05-corner-rebound",
+      "start": [
+        45,
+        2
+      ],
+      "stopExclusive": [
+        46,
+        1
+      ],
+      "fromSec": 117.666667,
+      "toSec": 120.0,
+      "count": 76,
+      "types": {
+        "NewWindowDance": 27,
+        "WindowResize": 15,
+        "SetWindowContent": 4,
+        "SetVFXPreset": 14,
+        "InvertColors": 4,
+        "CustomFlash": 2,
+        "ReorderWindows": 1,
+        "HideWindow": 9
+      }
+    },
+    {
+      "name": "06-third-panels",
+      "start": [
+        46,
+        3.5
+      ],
+      "stopExclusive": [
+        47,
+        1
+      ],
+      "fromSec": 120.833333,
+      "toSec": 122.666667,
+      "count": 73,
+      "types": {
+        "SetWindowContent": 6,
+        "NewWindowDance": 22,
+        "CustomFlash": 5,
+        "WindowResize": 11,
+        "HideWindow": 7,
+        "SetVFXPreset": 17,
+        "InvertColors": 5
+      }
+    },
+    {
+      "name": "07-swap-crops",
+      "start": [
+        79,
+        3
+      ],
+      "stopExclusive": [
+        85,
+        4
+      ],
+      "fromSec": 208.666667,
+      "toSec": 225.0,
+      "count": 193,
+      "types": {
+        "SetVFXPreset": 11,
+        "NewWindowDance": 115,
+        "WindowResize": 14,
+        "CustomFlash": 29,
+        "SetWindowContent": 8,
+        "HideWindow": 5,
+        "InvertColors": 7,
+        "FlipScreen": 4
+      }
+    },
+    {
+      "name": "08-break-variation",
+      "start": [
+        87,
+        4
+      ],
+      "stopExclusive": [
+        88,
+        8
+      ],
+      "fromSec": 230.333333,
+      "toSec": 234.333333,
+      "count": 106,
+      "types": {
+        "NewWindowDance": 23,
+        "SetWindowContent": 22,
+        "WindowResize": 19,
+        "ReorderWindows": 1,
+        "SetVFXPreset": 23,
+        "HideWindow": 7,
+        "InvertColors": 8,
+        "CustomFlash": 3
+      }
+    },
+    {
+      "name": "09-third-variation",
+      "start": [
+        90,
+        3.5
+      ],
+      "stopExclusive": [
+        91,
+        1
+      ],
+      "fromSec": 238.166667,
+      "toSec": 240.0,
+      "count": 73,
+      "types": {
+        "CustomFlash": 5,
+        "SetWindowContent": 6,
+        "NewWindowDance": 22,
+        "WindowResize": 11,
+        "HideWindow": 7,
+        "SetVFXPreset": 17,
+        "InvertColors": 5
+      }
+    }
+  ]
+}

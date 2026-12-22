@@ -18,15 +18,21 @@ def compile_chart(c):
         events.append(dict(bar=1 + math.floor(b / meter), beat=1 + b % meter,
                            type=kind, **data))
 
-    def move(t, y, xy, beats=0):
-        emit(t, "NewWindowDance", y=y, preset="Move", position=xy,
-             easingDuration=beats, ease="InOutSine")
+    def move(t, y, xy, beats=0, preset="Move", ease="InOutSine"):
+        emit(t, "NewWindowDance", y=y, preset=preset, position=xy,
+             easingDuration=beats, ease=ease)
 
     emit(offset, "PlaySong", bpm=bpm, song=dict(filename=c["song"], volume=75))
+    tracks = c.get("tracks")
+    if tracks is not None and (not tracks or c.get("phrases")):
+        raise ValueError("Choose nonempty tracks or legacy phrases")
     for y in range(8):
         room = 3 if y == 0 else 0 if y == 7 else 1
         emit(offset, "SetWindowContent", y=y, contentMode="Room", roomIndex=room)
         if y == 0:
+            continue
+        if tracks and y != 7:
+            emit(offset, "HideWindow", y=y, show=False)
             continue
         scale = [2.75, 2.75] if y == 7 else [0.55, 0.28]
         emit(offset, "WindowResize", y=y, scale=scale, duration=0, zoomMode="Fit")
@@ -35,7 +41,46 @@ def compile_chart(c):
              frameless=y == 7)
     emit(offset, "ReorderWindows", order=[7, 1, 2, 3, 4, 5, 6, 0])
     last = offset
-    for index, phrase in enumerate(c["phrases"]):
+    # Each window has its own clock. Position and scale may overlap.
+    for key, rows in (tracks or {}).items():
+        if key not in "1 2 3 4 5 6".split() or not rows:
+            raise ValueError(f"Invalid or empty track {key}")
+        y = int(key)
+        prev = offset
+        positioned = sized = False
+        for row in rows:
+            t = row["t"]
+            if t < prev or row.keys() - {"t","xy","move","preset","ease","size","resize","show","front"}:
+                raise ValueError(f"Check track {key} at {t}")
+            prev = t
+            for field, duration in (("xy","move"), ("size","resize")):
+                if field not in row and duration not in row:
+                    continue
+                pair, d = row.get(field), row.get(duration, 0)
+                if (not isinstance(pair, list) or len(pair) != 2 or
+                        not any(v is not None for v in pair) or
+                        not 0 <= d <= (c["duration"] - t) * bpm / 60):
+                    raise ValueError(f"Invalid {field} on {key} at {t}")
+                if field == "xy":
+                    preset = row.get("preset", "Move")
+                    if preset not in ("Move", "Wrap"):
+                        raise ValueError(f"Expected Move or Wrap at {t}")
+                    move(t, y, pair, d, preset, row.get("ease", "InOutSine"))
+                    positioned |= None not in pair
+                else:
+                    if any(v is not None and not .01 <= v <= 2 for v in pair):
+                        raise ValueError(f"Scale outside .01..2 at {t}")
+                    emit(t, "WindowResize", y=y, scale=pair, duration=d,
+                         zoomMode="Fit", ease="InOutSine")
+                    sized |= None not in pair
+            if "show" in row:
+                if row["show"] and not (positioned and sized):
+                    raise ValueError(f"Set xy and size before showing {key}")
+                emit(t, "HideWindow", y=y, show=row["show"], transparent=True, frameless=False)
+            if row.get("front"):
+                emit(t, "ReorderWindows", order=[7,y]+[i for i in range(1,7) if i != y]+[0])
+    # Compatibility for old cues.json files only.
+    for index, phrase in enumerate(c.get("phrases", [])):
         starts, end, d = phrase["split"], phrase["join"], phrase["travel"]
         seconds = d * 60 / bpm
         if not (len(starts) in (2, 4) and d > 0 and starts == sorted(starts)
@@ -70,7 +115,7 @@ def compile_chart(c):
         last = line["end"]
     events.sort(key=lambda e: (e["bar"], e["beat"]))
     return dict(title=c["title"], beatsPerBar=meter, offsetMs=c["offsetMs"],
-                primaryBackdrop=True, smoothMoves=True, events=events)
+                primaryBackdrop=True, smoothMoves=c.get("smoothMoves", True), events=events)
 
 
 if __name__ == "__main__":
