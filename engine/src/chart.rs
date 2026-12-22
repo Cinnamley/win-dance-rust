@@ -825,7 +825,7 @@ fn expand_event<'a>(
     base_beat: f64,
     meter: f64,
     depth: usize,
-    tags: &HashMap<&str, Vec<&'a Value>>,
+    tags: &HashMap<&str, (f64, Vec<&'a Value>)>,
     crotchet: f64,
     palette: &[[f32; 4]],
     out: &mut Vec<TimelineEvent>,
@@ -838,9 +838,9 @@ fn expand_event<'a>(
     if e["type"].as_str() == Some("TagAction") {
         if e["Action"].as_str() == Some("Run") {
             if let Some(tag_name) = e["Tag"].as_str() {
-                if let Some(children) = tags.get(tag_name) {
+                if let Some((origin, children)) = tags.get(tag_name) {
                     for child in children {
-                        expand_event(child, beat, meter, depth + 1, tags, crotchet, palette, out, unknown_vfx)?;
+                        expand_event(child, beat - *origin, meter, depth + 1, tags, crotchet, palette, out, unknown_vfx)?;
                     }
                 }
             }
@@ -890,10 +890,19 @@ pub fn load_chart(json_bytes: &[u8]) -> Result<Chart, String> {
     }
     let crotchet = 60.0 / bpm;
 
-    let mut tags: HashMap<&str, Vec<&Value>> = HashMap::new();
+    // Some reusable sequences are authored at absolute song positions.
+    // Rebase only explicitly named groups, preserving intentional delays elsewhere.
+    let relative: std::collections::HashSet<_> = doc["relativeTags"]
+        .as_array().into_iter().flatten().filter_map(Value::as_str).collect();
+    let mut tags: HashMap<&str, (f64, Vec<&Value>)> = HashMap::new();
     for e in raw_events {
         if let Some(tag) = e["tag"].as_str().filter(|s| !s.is_empty()) {
-            tags.entry(tag).or_default().push(e);
+            let (origin, children) = tags.entry(tag).or_default();
+            if relative.contains(tag) {
+                let beat = event_beat(e, beats_per_bar);
+                if children.is_empty() || beat < *origin { *origin = beat; }
+            }
+            children.push(e);
         }
     }
 

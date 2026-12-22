@@ -22,6 +22,8 @@ Phím **D** bật tắt trang trí độc lập với lời. Chạy `WindowDance
 
 Đây là cách diễn giải riêng của player cho Still Shining. Chuyển động tính theo thời gian nhạc từ khi lớp hiện. `--map-assets` chỉ bật việc tìm ảnh RandomImage trong thư mục assets của map. Ảnh được chỉ định mà thiếu sẽ không lấy ảnh cá nhân để thay thế.
 
+Các nhóm trong `relativeTags` bắt đầu từ sự kiện sớm nhất của từng nhóm khi được gọi. Nhóm khác giữ độ trễ từ đầu chart.
+
 Player đọc preset theo thứ tự ưu tiên sau, lấy tệp đầu tiên tìm thấy khi mở bài.
 
 1. `chart.jizura.json` bên cạnh chart của bài.

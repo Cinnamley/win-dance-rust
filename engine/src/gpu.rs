@@ -702,8 +702,19 @@ impl GpuRenderer {
                 d.at(now, ri).map(|(i,c)| (d,i,c))
             );
             let frame = tech.index(now, ri);
-            let has_deco = !tech.hide_deco && engine.decorations.iter()
-                .any(|dec| dec.visible && dec.def.rooms.contains(&ri));
+            // A wipe may remain marked visible long after leaving the room.
+            // Cull before deciding whether the cached room is reusable.
+            let mut active_decs = Vec::new();
+            if !tech.hide_deco {
+                for (di, dec) in engine.decorations.iter().enumerate() {
+                    if !dec.visible || !dec.def.rooms.contains(&ri) { continue; }
+                    let dg = &self.decs[di];
+                    if let Some(f) = crate::deco::frame(dec, [dg.w, dg.h], now, engine.crotchet) {
+                        active_decs.push((di, f));
+                    }
+                }
+            }
+            let has_deco = !active_decs.is_empty();
             let sig = if tech.hide_lyrics && (timed || !engine.chart.jizura_lyrics) { 0 }
                 else if let Some((_,i,_)) = native { (1u64 << 62) + 2 * i as u64 } else if let Some(i) = frame { 2 * (i as u64 + 1) } else if count == 0 { 0 } else { hasher.finish() | 1 };
             let prev_sig = self.rooms[ri].last_text_sig;
@@ -825,14 +836,9 @@ impl GpuRenderer {
             }
 
             // Upload decoration uniforms for sprites visible in this room.
-            let mut active_decs = Vec::new();
-            for (di, dec) in engine.decorations.iter().enumerate() {
-                if tech.hide_deco || !dec.visible || !dec.def.rooms.contains(&ri) {
-                    continue;
-                }
+            for &(di, ref f) in &active_decs {
                 let dg = &self.decs[di];
-                let Some(f) = crate::deco::frame(dec, [dg.w, dg.h], now, engine.crotchet)
-                    else { continue };
+                let dec = &engine.decorations[di];
                 let mirror = matches!(dec.def.asset_class,
                     crate::chart::AssetClass::CloudNear | crate::chart::AssetClass::CloudFar);
                 // Presentation already applies camera position and zoom. Only
@@ -851,7 +857,6 @@ impl GpuRenderer {
                         color: f.color,
                     }),
                 );
-                active_decs.push(di);
             }
 
             // Draw base scene into view_a (clear alpha = 0 for transparent windows).
@@ -878,7 +883,7 @@ impl GpuRenderer {
                     pass.set_bind_group(0, &rt.bg_flash_bg, &[]);
                     pass.draw(0..6, 0..1);
                 }
-                for di in active_decs {
+                for (di, _) in active_decs {
                     pass.set_bind_group(0, &self.decs[di].bg, &[]);
                     pass.draw(0..6, 0..1);
                 }

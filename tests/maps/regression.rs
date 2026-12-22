@@ -547,3 +547,27 @@ fn unclassified_png_never_becomes_a_raw_sprite() {
     let c = chart::load_chart(&serde_json::to_vec(&doc).unwrap()).unwrap();
     assert_eq!(c.decorations.len(), 11);
 }
+
+#[test]
+fn shining_uses_all_thirteen_objects_during_playback() {
+    let path = std::path::Path::new("maps/still-shining/chart.json");
+    let (mut c, _) = map::load(path, true).unwrap();
+    let images = assets::deco_images(path, &mut c);
+    let mut game = GameEngine::new(c, 1920., 1080.);
+    let mut drawn = std::collections::HashSet::new();
+    for tick in 0..(277 * 30) {
+        let t = tick as f64 / 30.;
+        game.update(t);
+        for d in &game.decorations {
+            let (w, h, _) = &images[&d.def.filename];
+            if let Some(f) = deco::frame(d, [*w as f32, *h as f32], t, game.crotchet) {
+                assert!(f.rect.iter().all(|x| x.is_finite()));
+                assert!(f.color[3] > 0. && f.color[3] <= 1.);
+                drawn.insert(d.def.id.clone());
+            }
+        }
+    }
+    assert_eq!(drawn.len(), 13, "drawn objects: {drawn:?}");
+    let ball = game.decorations.iter().find(|d| d.def.asset_class == chart::AssetClass::Ball).unwrap();
+    assert!((ball.shown_at / game.crotchet - (73. * 8. + 5.5)).abs() < 0.001);
+}
