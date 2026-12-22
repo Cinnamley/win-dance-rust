@@ -2,6 +2,8 @@
 
 mod assets;
 mod audio;
+mod meter;
+mod tech;
 mod chart;
 mod choreo;
 mod easing;
@@ -520,6 +522,9 @@ struct App {
     images: HashMap<String, (u32, u32, Vec<u8>)>,
     asset_lib: assets::AssetLibrary,
     fx: usize,
+    tech: tech::Track,
+    reactive: bool,
+    bands: [f32;3],
     photo_mode: bool,
     photo_eligible: [bool; NUM_WINDOWS],
     photos: [Option<SlotPhoto>; NUM_WINDOWS],
@@ -572,6 +577,9 @@ impl App {
             images,
             asset_lib,
             fx: 0,
+            tech: tech::Track::default(),
+            reactive: std::env::args().any(|a| a == "--reactive"),
+            bands: [0.;3],
             photo_mode: false,
             photo_eligible: [false; NUM_WINDOWS],
             photos: std::array::from_fn(|_| None),
@@ -663,7 +671,13 @@ impl App {
         let mut to_show: Vec<usize> = Vec::new();
         for i in 0..NUM_WINDOWS {
             let d = &mut self.engine.windows[i];
-            let rect = display_rect(d, now, self.engine.backdrop);
+            let mut rect = display_rect(d, now, self.engine.backdrop);
+            if !d.uses_overlay() && !(i == 0 && self.engine.backdrop) && !(i > 0 && i <= self.user_win_ctrl.count()) {
+                let scale = d.screen_res[1] as f32 / 1080.;
+                rect.y -= (self.bands[0] * 28. * scale).round() as i32;
+                let sign = if i % 2 == 0 { 1. } else { -1. };
+                rect.x += (sign * self.bands[1] * 9. * scale).round() as i32;
+            }
             let ws = &mut self.wins[i];
 
             let transparent = d.is_transparent();
@@ -928,6 +942,7 @@ impl ApplicationHandler for App {
                         PhysicalKey::Code(KeyCode::KeyF) => {
                             self.fx = (self.fx + 1) % menu::BACKDROPS.len();
                         }
+                        PhysicalKey::Code(KeyCode::KeyR) => self.reactive = !self.reactive,
                         PhysicalKey::Code(KeyCode::KeyM) => self.audio.toggle_mute(),
                         _ => {}
                     }
@@ -1030,11 +1045,12 @@ impl ApplicationHandler for App {
 
         self.engine.update(sim_t);
         self.engine.lite_layout();
+        self.bands = if self.reactive { self.audio.bands() } else { [0.;3] };
         self.sync_windows();
         self.sync_photos(sim_t);
 
         if let Some(renderer) = self.renderer.as_mut() {
-            renderer.render_frame(&self.engine, self.fx, &mut self.win_gpus, &mut self.layered_rooms);
+            renderer.render_frame(&self.engine, self.fx, self.bands, &self.tech, &mut self.win_gpus, &mut self.layered_rooms);
             if self.smoke {
                 for (ri, room) in self.engine.rooms.iter().enumerate() {
                     if !self.engine.windows.iter().any(|w| w.should_present() && w.room_index == ri as i32) {
@@ -1285,6 +1301,7 @@ fn run() -> Result<(), String> {
     };
     let event_loop = EventLoop::new().expect("create event loop");
     let mut app = App::new(smoke, chart, music, sw, sh, asset_lib, user_win_ctrl);
+    app.tech = tech::Track::read(&path);
     app.fx = fx;
     app.photo_mode = enable_random_image;
     event_loop.run_app(&mut app).map_err(|err| err.to_string())

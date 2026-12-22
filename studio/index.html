@@ -1,0 +1,943 @@
+<!doctype html>
+<html lang="vi">
+  <meta charset="utf-8" /><title>Dance Studio · 0.3.2</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #101119;
+      color: #eceef9;
+      font:
+        14px "Segoe UI",
+        sans-serif;
+      --mint: #8cf0d4;
+      --line: #303343;
+    }
+    header,
+    footer,
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    header {
+      padding: 16px 3%;
+      border-bottom: 1px solid var(--line);
+    }
+    b {
+      font-size: 19px;
+      letter-spacing: -0.5px;
+    }
+    em {
+      color: var(--mint);
+      font-style: normal;
+    }
+    small,
+    label,
+    summary {
+      color: #adb2cb;
+    }
+    small {
+      letter-spacing: 1.4px;
+      font-size: 11px;
+    }
+    main {
+      width: 94%;
+      max-width: 1540px;
+      margin: 18px auto;
+    }
+    button,
+    select,
+    input,
+    .open {
+      color: inherit;
+      background: #252838;
+      padding: 9px 12px;
+      border: 1px solid #393c51;
+      font: inherit;
+      border-radius: 8px;
+      cursor: pointer;
+      max-width: 100%;
+    }
+    button:hover,
+    .open:hover,
+    select:hover {
+      border-color: var(--mint);
+    }
+    .primary,
+    .on {
+      background: var(--mint);
+      color: #111921;
+      font-weight: 600;
+    }
+    button:disabled {
+      opacity: 0.5;
+    }
+    .flex {
+      flex: 1;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 302px;
+      gap: 18px;
+      align-items: center;
+    }
+    aside,
+    section {
+      padding: 18px;
+      background: #181a26;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+    }
+    aside {
+      display: grid;
+      gap: 13px;
+    }
+    label {
+      display: grid;
+      gap: 6px;
+    }
+    input {
+      min-width: 0;
+      width: 100%;
+      color: white;
+    }
+    #stage {
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: 16/9;
+      border-radius: 12px;
+      border: 1px solid #393c51;
+      background:
+        radial-gradient(ellipse at 30% 60%, #44347d88, transparent 57%),
+        radial-gradient(ellipse at 96% 20%, #12606477, transparent 62%), #141627;
+      touch-action: none;
+      container-type: inline-size;
+    }
+    #stage:before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(#ffffff09 1px, transparent 1px),
+        linear-gradient(90deg, #ffffff09 1px, transparent 1px);
+      background-size: 5% 8.333%;
+    }
+    .pane {
+      position: absolute;
+      border: 1px solid #b4a3ff;
+      border-radius: 5px;
+      overflow: hidden;
+      cursor: grab;
+      background: #272541dd;
+      color: #e0d9ff;
+      user-select: none;
+      touch-action: none;
+    }
+    .pane span {
+      display: block;
+      background: #b4a3ff;
+      color: #181529;
+      font: 600 1.42cqw monospace;
+      padding: 0.35cqw;
+    }
+    .pane span:after {
+      content: "−  □  ×";
+      float: right;
+    }
+    .pane.focus {
+      border: 2px solid var(--mint);
+      z-index: 9;
+    }
+    .focus span {
+      background: var(--mint);
+    }
+    #words,
+    #intro {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-content: center;
+      text-align: center;
+      pointer-events: none;
+      z-index: 12;
+      padding: 8%;
+      font-size: 3cqw;
+      text-shadow: 0 2px 9px #000;
+      font-weight: 650;
+    }
+    #intro {
+      font-size: 2.4cqw;
+      gap: 12px;
+    }
+    #words {
+      top: 55%;
+    }
+    #intro small {
+      line-height: 1.8;
+      letter-spacing: 0;
+      font: 400 1.7cqw "Segoe UI";
+    }
+    section {
+      margin-top: 16px;
+    }
+    #wave {
+      width: 100%;
+      height: 93px;
+      cursor: crosshair;
+      display: block;
+      touch-action: none;
+      margin: 12px 0 0;
+    }
+    #time {
+      font: 600 16px monospace;
+      color: var(--mint);
+    }
+    #info {
+      font-size: 13px;
+      line-height: 1.6;
+      color: #b5bbd6;
+    }
+    h2 {
+      margin: 0;
+      font-size: 17px;
+    }
+    footer {
+      margin-top: 10px;
+    }
+    #tracks {
+      min-width: 160px;
+      max-width: 300px;
+    }
+    #keys {
+      width: 100%;
+    }
+    #toast {
+      color: #ffcda5;
+    }
+    summary {
+      cursor: pointer;
+    }
+    details {
+      line-height: 1.65;
+    }
+    @media (max-width: 850px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      aside {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+  </style>
+  <header>
+    <b><em>◩</em> Dance Studio</b><small>0.3.2 &nbsp; / &nbsp; OFFLINE</small>
+    <div class="flex"></div>
+    <label class="open"
+      >＋ Mở thư mục maps<input
+        id="folder"
+        hidden
+        style="display: none"
+        type="file"
+        webkitdirectory
+        multiple
+    /></label>
+    <select id="tracks">
+      <option>Chọn bài nhạc</option></select
+    ><button id="undo">↶ Hoàn tác</button
+    ><button id="save" class="primary">Xuất map ↓</button>
+  </header>
+  <main>
+    <div class="grid">
+      <div>
+        <div class="row" style="margin-bottom: 10px">
+          <small>PREVIEW &nbsp; / &nbsp; 1920 × 1080</small>
+          <div class="flex"></div>
+          <small id="meta"></small>
+          <button id="browse">✦ Kỹ thuật Jizura</button>
+        </div>
+        <div id="stage">
+          
+          <div id="intro">
+            Chọn thư mục maps để bắt đầu<small
+              >Hoặc tạo map mới từ nhạc OGG ở bảng bên phải</small
+            >
+          </div>
+          <div id="words"></div>
+        </div>
+      </div>
+      <aside>
+        <div class="row">
+          <h2 class="flex">Cửa sổ</h2>
+          <select id="slot"></select>
+        </div>
+        <label>Chuyển động trực tiếp<select id="keys"></select></label>
+        <div class="row">
+          <label class="flex"
+            >X (%)<input id="px" type="number" value="50" step=".1" /></label
+          ><label class="flex"
+            >Y (%) ↑<input id="py" type="number" value="50" step=".1"
+          /></label>
+        </div>
+        <div class="row">
+          <label class="flex"
+            >Số phách<input
+              type="number"
+              id="dur"
+              value="0"
+              step=".25"
+              min="0" /></label
+          ><label class="flex"
+            >Easing<select id="ease">
+              <option>OutCubic</option>
+              <option>InOutSine</option>
+              <option>OutQuart</option>
+              <option>Linear</option>
+              <option>OutExpo</option>
+            </select></label
+          >
+        </div>
+        <div class="row">
+          <button id="add" class="flex primary">＋ Move tại đây</button
+          ><button id="del">Xóa cue</button>
+        </div>
+        <div class="row">
+          <button id="show" class="flex">Hiện</button
+          ><button id="hide" class="flex">Ẩn</button
+          ><button id="apply">Cập nhật</button>
+        </div>
+        <details>
+          <summary>Kích thước cửa sổ</summary>
+          <div class="row">
+            <label class="flex"
+              >Rộng ×<input
+                id="sx"
+                type="number"
+                min=".1"
+                max="5"
+                step=".05"
+                value=".75" /></label
+            ><label class="flex"
+              >Cao ×<input
+                id="sy"
+                type="number"
+                min=".1"
+                max="5"
+                step=".05"
+                value=".75"
+            /></label>
+          </div>
+          <button id="resize">＋ Resize tại đây</button>
+        </details>
+        <div id="info">
+          Kéo khung để thêm Move tại thời điểm hiện tại. Kéo vạch tím dưới sóng
+          để dời Move. Lớp nền và lời được khóa khi kéo.
+        </div>
+        <details>
+          <summary>Tạo map tự động từ OGG</summary>
+          <label
+            >BPM của bài<input
+              id="bpm"
+              type="number"
+              value="120"
+              min="30"
+              max="400" /></label
+          ><input type="file" id="ogg" accept=".ogg" /><small
+            >Dùng BPM nhập tay và biên độ từng phách.</small
+          >
+        </details>
+      </aside>
+    </div>
+    <section>
+      <div class="row">
+        <button class="primary" id="play">▶ Phát</button
+        ><button id="prev">− 1 beat</button><button id="next">+ 1 beat</button
+        ><span id="time">00:00.00</span>
+        <div class="flex"></div>
+        <button id="aa">A · đầu</button><button id="bb">B · cuối</button
+        ><button id="loop">↻ Lặp A–B</button>
+      </div>
+      <div id="strip"><canvas id="live" width="704" height="396"></canvas><small>JIZURA</small><select id="cueList"></select><button id="editCue">Sửa</button><button id="removeCue">Xóa</button></div>
+      <canvas id="wave" width="2000" height="160"></canvas>
+      <footer>
+        <small id="pos">BAR 01 / BEAT 01</small>
+        <div class="flex"></div>
+        <small
+          >SPACE &nbsp; PHÁT / DỪNG &nbsp; · &nbsp; CTRL Z &nbsp; HOÀN
+          TÁC</small
+        >
+      </footer>
+    </section>
+    <footer>
+      <span id="toast"
+        >Chỉ đọc tệp trên máy. Xuất bản sao để giữ nguyên map gốc.</span
+      >
+    </footer>
+  </main>
+  <style>
+#lib{background:#171727;color:#efedff;border:1px solid #464365;padding:20px;border-radius:18px;width:min(1050px,95vw)}
+#lib::backdrop{background:#060714ca} #categories{display:grid;gap:5px}#categories button{display:flex;justify-content:space-between;text-align:left;padding:11px}
+#categories small{letter-spacing:0}#choices{height:310px;width:100%;margin:8px 0;background:#11111e}#choices option{padding:7px}#preview,#live{width:100%;display:block;border-radius:9px;background:#0e101d}
+#pick{display:grid;grid-template-columns:215px 1fr 40%;gap:16px;margin-top:16px}#pick input{margin:4px 0 8px}#pick label{gap:0}
+#strip{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}#strip select{max-width:48%}#live{width:146px}#note{color:#ffc881}#lib .on small{color:#244439}
+@media(max-width:850px){#pick{grid-template-columns:1fr 1fr}#pick>div:last-child{grid-column:1/-1}}
+  </style>
+  <dialog id="lib">
+  <div class="row"><b class="flex">Kỹ thuật Jizura</b><small id="total"></small><button id="closeLib">Đóng ×</button></div>
+  <div id="pick"><div id="categories"></div>
+  <div><input id="findTech" placeholder="Tìm tên hoặc mã trong nhóm"><select id="choices" size="10"></select><small id="keyLabel"></small></div>
+  <div><canvas id="preview" width="704" height="396"></canvas>
+  <div class="row"><label class="flex">Chữ<input id="caption" maxlength="60" value="SOLACE"></label><label class="flex">Màu<select id="palette"></select></label></div>
+  <div class="row"><label class="flex">Bắt đầu (giây)<input id="startCue" type="number" min="0" step=".01"></label><label class="flex">Dài (phách)<input id="spanCue" type="number" value="4" min=".25" max="64" step=".25"></label></div>
+  <label>Lớp hiển thị<select id="roomCue"><option value="1">Room 1 · Khung chữ Solace</option><option value="3">Room 3 · Nền trong suốt 45%</option><option value="0">Room 0</option><option value="2">Room 2</option></select></label>
+  <p id="note"></p><button class="primary" id="attach">＋ Thêm vào timeline</button></div></div></dialog>
+  <script>(()=>{__JLIB__})();</script>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      audio = new Audio(),
+      enc = new TextEncoder(),
+      dec = new TextDecoder();
+    __JMODE__
+    const wasm = new WebAssembly.Instance(
+      new WebAssembly.Module(
+        Uint8Array.from(atob("__WASM__"), (c) => c.charCodeAt(0)),
+      ),
+    ).exports;
+    let doc,
+      tracks = [],
+      historyStack = [],
+      panes = [],
+      lengthSec = 0,
+      rate,
+      meter,
+      offset,
+      A = 0,
+      B = 0,
+      looping = false,
+      drag = null,
+      peaks = [],
+      dirty = false,
+      sourceURL,
+      active = -1,
+      requestId = 0,
+      retime = null;
+    const msg = (s) => ($("toast").textContent = s),
+      slot = () => +$("slot").value,
+      clamp = (n, a, b) => Math.min(b, Math.max(a, n)),
+      round = (n) => Math.round(n * 1000) / 1000;
+    const beat = (t) => Math.max(0, (t - offset) * rate),
+      seconds = (e) =>
+        offset + (((e.bar ?? 1) - 1) * meter + (e.beat ?? 1) - 1) / rate;
+    const stamp = (b) => ({
+      bar: 1 + Math.floor(b / meter),
+      beat: 1 + (b % meter),
+    });
+    const fmt = (t) =>
+      String(Math.floor(t / 60)).padStart(2, "0") +
+      ":" +
+      ((Math.floor(t * 100) % 6000) / 100).toFixed(2).padStart(5, "0");
+    function load(d) {
+      const buf = enc.encode(JSON.stringify(d)),
+        ptr = wasm.reserve(buf.length);
+      new Uint8Array(wasm.memory.buffer, ptr, buf.length).set(buf);
+      if (!wasm.load())
+        throw Error(
+          "Chart không hợp lệ. Kiểm tra BPM, PlaySong và các sự kiện.",
+        );
+    }
+    function keys() {
+      $("meta").textContent =
+        round(rate * 60) + " BPM  ·  " + doc.events.length + " CUES";
+      const list = $("keys");
+      list.replaceChildren(new Option("Chọn Move…", ""));
+      doc.events
+        .map((e, i) => ({ e, i }))
+        .filter(
+          ({ e }) =>
+            e.type === "NewWindowDance" &&
+            e.preset === "Move" &&
+            !e.tag &&
+            (e.y ?? 0) === slot(),
+        )
+        .sort((a, b) => seconds(a.e) - seconds(b.e))
+        .forEach(({ e, i }) =>
+          list.add(
+            new Option(fmt(Math.max(0, seconds(e))) + "  ·  " + e.position, i),
+          ),
+        );
+    }
+    function commit(edit) {
+      if (!doc) return;
+      const old = JSON.stringify(doc);
+      try {
+        edit();
+        load(doc);
+      } catch (e) {
+        doc = JSON.parse(old);
+        load(doc);
+        msg(e.message);
+        return;
+      }
+      historyStack.push(old);
+      if (historyStack.length > 30) historyStack.shift();
+      dirty = true;
+      keys();
+      draw();
+      msg("Đã chỉnh bản nháp. Xuất map để giữ thay đổi.");
+    }
+    function move() {
+      return {
+        position: [
+          clamp(+$("px").value, -200, 300),
+          clamp(+$("py").value, -200, 300),
+        ],
+        ease: $("ease").value,
+        easingDuration: clamp(+$("dur").value, 0, 128),
+      };
+    }
+    function insert(data) {
+      if (!doc) return;
+      commit(() =>
+        doc.events.push({
+          ...stamp(Math.floor(beat(audio.currentTime) * 1e6) / 1e6),
+          y: slot(),
+          ...data,
+        }),
+      );
+    }
+    $("add").onclick = () =>
+      insert({ type: "NewWindowDance", preset: "Move", ...move() });
+    $("resize").onclick = () =>
+      insert({
+        type: "WindowResize",
+        scale: [clamp(+$("sx").value, 0.1, 5), clamp(+$("sy").value, 0.1, 5)],
+        zoomMode: "Fit",
+        duration: clamp(+$("dur").value, 0, 128),
+        ease: $("ease").value,
+      });
+    $("show").onclick = () =>
+      insert({ type: "HideWindow", show: true, frameless: false });
+    $("hide").onclick = () => insert({ type: "HideWindow", show: false });
+    $("keys").onchange = () => {
+      if (!$("keys").value) return;
+      const e = doc.events[+$("keys").value];
+      audio.pause();
+      seek(seconds(e));
+      $("px").value = e.position?.[0] ?? 50;
+      $("py").value = e.position?.[1] ?? 50;
+      $("dur").value = e.easingDuration ?? 0;
+      const ease = e.ease || "Linear";
+      if (![...$("ease").options].some((o) => o.value === ease))
+        $("ease").add(new Option(ease, ease));
+      $("ease").value = ease;
+    };
+    $("apply").onclick = () => {
+      if ($("keys").value)
+        commit(() => Object.assign(doc.events[+$("keys").value], move()));
+      else msg("Chọn một Move trước khi cập nhật.");
+    };
+    $("del").onclick = () => {
+      if ($("keys").value) commit(() => doc.events.splice(+$("keys").value, 1));
+      else msg("Chọn một Move trước khi xóa.");
+    };
+    $("undo").onclick = () => {
+      if (historyStack.length) {
+        doc = JSON.parse(historyStack.pop());
+        load(doc);
+        keys();
+        draw();
+        dirty = true;
+        msg("Đã hoàn tác.");
+      }
+    };
+    $("slot").onchange = () => {
+      if (doc) {
+        keys();
+        draw();
+      }
+    };
+    for (let i = 0; i < 8; i++) {
+      $("slot").add(new Option("Win " + i, i));
+      const p = document.createElement("div");
+      p.className = "pane";
+      p.innerHTML = "<span>WIN 0" + i + "</span>";
+      p.hidden = true;
+      $("stage").append(p);
+      panes.push(p);
+      p.onpointerdown = (e) => {
+        audio.pause();
+        $("slot").value = i;
+        keys();
+        const r = p.getBoundingClientRect();
+        drag = {
+          p,
+          x: e.clientX,
+          y: e.clientY,
+          cx: r.left + r.width / 2,
+          cy: r.top + r.height / 2,
+        };
+        p.setPointerCapture(e.pointerId);
+        draw();
+      };
+      p.onpointermove = (e) => {
+        if (drag?.p !== p) return;
+        const r = $("stage").getBoundingClientRect(),
+          dx = e.clientX - drag.x,
+          dy = e.clientY - drag.y;
+        p.style.transform = "translate(" + dx + "px," + dy + "px)";
+        $("px").value = round((100 * (drag.cx + dx - r.left)) / r.width);
+        $("py").value = round(100 * (1 - (drag.cy + dy - r.top) / r.height));
+        drag.moved = Math.abs(dx) + Math.abs(dy) > 2;
+      };
+      p.onpointerup = () => {
+        const moved = drag?.moved;
+        drag = null;
+        p.style.transform = "";
+        if (moved) $("add").click();
+      };
+      p.onpointercancel = () => {
+        drag = null;
+        p.style.transform = "";
+      };
+    }
+    $("slot").value = 1;
+    function draw() {
+      if (!doc) return;
+      const t = audio.currentTime,
+        ptr = wasm.frame(t),
+        v = new Int32Array(wasm.memory.buffer, ptr, 48);
+      paintCue(t);
+      panes.forEach((p, i) => {
+        let [x, y, w, h, shown, overlay] = v.subarray(i * 6, i * 6 + 6);
+        p.hidden = !shown || !!overlay;
+        p.classList.toggle("focus", i === slot());
+        Object.assign(p.style, {
+          left: x / 19.2 + "%",
+          top: y / 10.8 + "%",
+          width: w / 19.2 + "%",
+          height: h / 10.8 + "%",
+        });
+      });
+      const n = wasm.lyrics();
+      $("words").textContent = dec.decode(
+        new Uint8Array(wasm.memory.buffer, wasm.data_ptr(), n),
+      );
+      $("time").textContent = fmt(t) + " / " + fmt(lengthSec);
+      let s = stamp(beat(t));
+      $("pos").textContent = "BAR " + s.bar + " / BEAT " + s.beat.toFixed(2);
+      const c = $("wave").getContext("2d"),
+        x = (2000 * t) / lengthSec;
+      c.clearRect(0, 0, 2000, 160);
+      c.fillStyle = looping ? "#75ffe31c" : "#ffffff05";
+      c.fillRect((A * 2000) / lengthSec, 0, ((B - A) * 2000) / lengthSec, 160);
+      for (let i = 0; i < 1000; i++) {
+        let h = 2 + peaks[i] * 62;
+        c.fillStyle = i * 2 <= x ? "#8cf0d4" : "#656b98";
+        c.fillRect(i * 2, 71 - h, 1.6, h * 2);
+      }
+      c.fillStyle = "#c79efa";
+      for (let o of $("keys").options)
+        if (o.value)
+          c.fillRect(
+            (seconds(doc.events[+o.value]) * 2000) / lengthSec,
+            145,
+            5,
+            12,
+          );
+      c.fillStyle = "#ffc688";
+      for (const a of doc.techniques || []) c.fillRect(a.t*2000/lengthSec,0,a.d*2000/lengthSec,9);
+      c.fillStyle = "#fff";
+      c.fillRect(x, 0, 3, 160);
+    }
+    function seek(t) {
+      if (doc) {
+        audio.currentTime = clamp(t, 0, lengthSec);
+        draw();
+      }
+    }
+    function tick() {
+      if (!audio.paused) {
+        if (looping && audio.currentTime >= B) seek(A);
+        draw();
+        requestAnimationFrame(tick);
+      }
+    }
+    audio.onplay = () => {
+      $("play").textContent = "Ⅱ Dừng";
+      tick();
+    };
+    audio.onpause = () => {
+      $("play").textContent = "▶ Phát";
+    };
+    audio.onended = () => {
+      if (looping) {
+        seek(A);
+        audio.play();
+      }
+    };
+    $("play").onclick = () => {
+      if (!doc) return;
+      if (audio.paused) {
+        if (looping && (audio.currentTime < A || audio.currentTime >= B))
+          seek(A);
+        audio.play().catch((e) => msg(e.message));
+      } else audio.pause();
+    };
+    $("prev").onclick = () => seek(audio.currentTime - 1 / rate);
+    $("next").onclick = () => seek(audio.currentTime + 1 / rate);
+    $("aa").onclick = () => {
+      if (doc && audio.currentTime < B) {
+        A = audio.currentTime;
+        $("aa").textContent = "A " + fmt(A);
+        draw();
+      }
+    };
+    $("bb").onclick = () => {
+      if (doc && audio.currentTime > A) {
+        B = audio.currentTime;
+        $("bb").textContent = "B " + fmt(B);
+        draw();
+      }
+    };
+    $("loop").onclick = () => {
+      if (doc) {
+        looping = !looping;
+        $("loop").classList.toggle("on", looping);
+        draw();
+      }
+    };
+    function waveTime(e) {
+      return clamp(
+        (lengthSec * e.offsetX) / $("wave").clientWidth,
+        0,
+        lengthSec,
+      );
+    }
+    $("wave").onpointerdown = (e) => {
+      if (!doc) return;
+      $("wave").setPointerCapture(e.pointerId);
+      if (e.offsetY >= $("wave").clientHeight * 0.79) {
+        let dist = (lengthSec * 9) / $("wave").clientWidth;
+        for (const o of $("keys").options) {
+          if (!o.value) continue;
+          const delta = Math.abs(seconds(doc.events[+o.value]) - waveTime(e));
+          if (delta < dist) {
+            dist = delta;
+            retime = { index: +o.value, x: e.clientX };
+          }
+        }
+        if (retime) {
+          $("keys").value = retime.index;
+          $("keys").onchange();
+          return;
+        }
+      }
+      seek(waveTime(e));
+    };
+    $("wave").onpointermove = (e) => {
+      if ($("wave").hasPointerCapture(e.pointerId)) seek(waveTime(e));
+    };
+    $("wave").onpointercancel = () => (retime = null);
+    $("wave").onpointerup = (e) => {
+      if (!retime) return;
+      const { index, x } = retime;
+      retime = null;
+      if (Math.abs(e.clientX - x) < 3) return;
+      const t = waveTime(e);
+      commit(() =>
+        Object.assign(
+          doc.events[index],
+          stamp(Math.floor(beat(t) * 1e6) / 1e6),
+        ),
+      );
+      $("keys").value = index;
+      $("keys").onchange();
+    };
+    document.onkeydown = (e) => {
+      if (e.target.matches("input,select")) return;
+      if (e.code === "Space") {
+        e.preventDefault();
+        if (!e.repeat) $("play").click();
+      }
+      if (e.ctrlKey && e.code === "KeyZ") {
+        e.preventDefault();
+        $("undo").click();
+      }
+    };
+    function automatic(file, pcm, sr) {
+      const bpm = clamp(+$("bpm").value, 30, 400),
+        step = (sr * 60) / bpm,
+        events = [
+          {
+            type: "PlaySong",
+            bar: 1,
+            beat: 1,
+            bpm,
+            song: { filename: file.name, volume: 75 },
+          },
+        ];
+      for (let y = 0; y < 4; y++)
+        events.push(
+          {
+            bar: 1,
+            beat: 1,
+            type: "HideWindow",
+            y,
+            show: true,
+            frameless: false,
+          },
+          {
+            bar: 1,
+            beat: 1,
+            type: "WindowResize",
+            y,
+            scale: [0.65, 0.55],
+            zoomMode: "Fit",
+            duration: 0,
+          },
+        );
+      for (let b = 0; b * step < pcm.length; b++) {
+        let energy = 0;
+        for (
+          let j = Math.floor(b * step);
+          j < Math.min(pcm.length, (b + 1) * step);
+          j += 8
+        )
+          energy += pcm[j] ** 2;
+        let radius = 12 + Math.min(22, Math.sqrt((energy * 8) / step) * 88);
+        for (let y = 0; y < 4; y++) {
+          const a = (y * Math.PI) / 2 + (b * Math.PI) / 8;
+          events.push({
+            bar: 1 + Math.floor(b / 4),
+            beat: (b % 4) + 1,
+            type: "NewWindowDance",
+            preset: "Move",
+            y,
+            position: [
+              round(50 + radius * Math.cos(a)),
+              round(50 + radius * Math.sin(a)),
+            ],
+            ease: "InOutSine",
+            easingDuration: b ? 0.95 : 0,
+          });
+        }
+      }
+      return {
+        title: file.name.slice(0, -4),
+        beatsPerBar: 4,
+        primaryBackdrop: false,
+        events,
+      };
+    }
+    async function openTrack(i) {
+      const id = ++requestId;
+      audio.pause();
+      msg("Đang đọc nhạc…");
+      try {
+        let { chart, file } = tracks[i];
+        const d = chart ? JSON.parse(await chart.text()) : null;
+        if (d)
+          file = tracks[i].files.find(
+            (f) =>
+              f.name ===
+              d.events.find((e) => e.type === "PlaySong")?.song?.filename,
+          );
+        if (!file) throw Error("Thiếu tệp nhạc khớp với PlaySong.");
+        const ctx = new OfflineAudioContext(1, 1, 24000),
+          buffer = await ctx.decodeAudioData(await file.arrayBuffer()),
+          pcm = buffer.getChannelData(0);
+        if (id !== requestId) return;
+        const next = d || automatic(file, pcm, buffer.sampleRate);
+        load(next);
+        
+        doc = next;
+        active = i;
+        rate = (doc.events.find((e) => e.type === "PlaySong")?.bpm ?? 180) / 60;
+        meter = doc.beatsPerBar ?? 8;
+        offset = (doc.offsetMs ?? 0) / 1000;
+        lengthSec = B = buffer.duration;
+        A = 0;
+        looping = false;
+        historyStack = [];
+        dirty = !d;
+        peaks = Array.from({ length: 1000 }, (_, k) => {
+          let max = 0;
+          for (
+            let j = Math.floor((k * pcm.length) / 1000);
+            j < ((k + 1) * pcm.length) / 1000;
+            j += 3
+          )
+            max = Math.max(max, Math.abs(pcm[j]));
+          return max;
+        });
+        if (sourceURL) URL.revokeObjectURL(sourceURL);
+        audio.src = sourceURL = URL.createObjectURL(file);
+        audio.currentTime = 0;
+        $("intro").style.display = "none";
+        $("meta").textContent =
+          round(rate * 60) + " BPM  ·  " + doc.events.length + " CUES";
+        $("aa").textContent = "A · đầu";
+        $("bb").textContent = "B · cuối";
+        $("loop").classList.remove("on");
+        keys();
+        draw();
+        msg(
+          d
+            ? "Đã mở " + doc.title + " · Kéo trên sóng nhạc để tua."
+            : "Đã tạo map. Đặt chart.json cùng " +
+                file.name +
+                " trong thư mục con mới của maps.",
+        );
+      } catch (e) {
+        if (id !== requestId) return;
+        msg(e.message);
+        $("tracks").selectedIndex = active;
+      }
+    }
+    const discard = () => !dirty || confirm("Bỏ thay đổi chưa xuất?");
+    function start(list) {
+      if (!list.length) {
+        msg("Không tìm thấy chart.json.");
+        return;
+      }
+      tracks = list;
+      active = -1;
+      $("tracks").replaceChildren(...list.map((o, i) => new Option(o.name, i)));
+      openTrack(0);
+    }
+    $("folder").onchange = (e) => {
+      if (!discard()) return;
+      const files = [...e.target.files],
+        list = [];
+      for (const chart of files.filter((f) => f.name === "chart.json")) {
+        const dir = chart.webkitRelativePath.slice(0, -10);
+        list.push({
+          chart,
+          name: dir.split("/").at(-2),
+          files: files.filter((f) => f.webkitRelativePath === dir + f.name),
+        });
+      }
+      start(list);
+      e.target.value = "";
+    };
+    $("ogg").onchange = (e) => {
+      const file = e.target.files[0];
+      if (file && discard()) start([{ file, name: file.name }]);
+      e.target.value = "";
+    };
+    $("tracks").onchange = (e) => {
+      if (discard()) openTrack(e.target.selectedIndex);
+      else e.target.selectedIndex = active;
+    };
+    $("save").onclick = exportMap;
+    window.onbeforeunload = (e) => {
+      if (dirty) {
+        e.preventDefault();
+        e.returnValue = true;
+      }
+    };
+  </script>
+</html>

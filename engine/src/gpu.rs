@@ -643,6 +643,8 @@ impl GpuRenderer {
         &mut self,
         engine: &GameEngine,
         fx: usize,
+        bands: [f32;3],
+        tech: &crate::tech::Track,
         win_gpus: &mut [WindowGpu],
         layered_out: &mut [Option<Vec<u8>>; NUM_ROOMS],
     ) {
@@ -694,7 +696,8 @@ impl GpuRenderer {
                     count += 1;
                 }
             }
-            let sig = if count == 0 { 0 } else { hasher.finish() | 1 };
+            let frame = tech.index(now, ri);
+            let sig = if let Some(i) = frame { 2 * (i as u64 + 1) } else if count == 0 { 0 } else { hasher.finish() | 1 };
             let prev_sig = self.rooms[ri].last_text_sig;
             // Geometry/color filters cannot create covered pixels on an empty
             // room. Keep the shader effects that generate their own alpha.
@@ -705,7 +708,8 @@ impl GpuRenderer {
                 && !engine.windows[1..].iter().any(|w| w.should_present() && w.room_index == ri as i32)
             { fx } else { 0 };
             let key = if ambient == 0 { (0, 0) } else { (ambient, (now * 30.0).floor() as i64) };
-            let plain = win_gpus.iter().all(|g| g.layered)
+            let pulse = !empty && (bands[0] > 0.005 || bands[2] > 0.005);
+            let plain = !pulse && win_gpus.iter().all(|g| g.layered)
                 && (!rstate.vfx.has_active_effect(now)
                     || (empty && !rstate.vfx.generates_pixels(now)));
             // A moving viewport can reuse an unchanged room. Never reuse postprocessed
@@ -724,6 +728,8 @@ impl GpuRenderer {
             let prev_has = self.rooms[ri].last_has_text;
             let has_text = if sig == prev_sig {
                 prev_has
+            } else if let Some(i) = frame {
+                tech.render(i, &mut self.text_raster.buffer) || self.text_raster.draw_room_texts(engine.room_texts(ri), now)
             } else if sig == 0 {
                 false
             } else {
@@ -844,6 +850,10 @@ impl GpuRenderer {
             if !direct {
                 let mut uni = rstate.vfx.pack_uniforms(now, engine.crotchet);
                 uni.backdrop_fx[0] = ambient as f32;
+                if pulse {
+                    uni.p6[0] = uni.p6[0].max(12. * bands[0]);
+                    if uni.p0[0].abs() < 36. * bands[2] { uni.p0[0] = 36. * bands[2]; }
+                }
                 self.queue
                     .write_buffer(&rt.vfx_buf, 0, bytemuck::bytes_of(&uni));
 

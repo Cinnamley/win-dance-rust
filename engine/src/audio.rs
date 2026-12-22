@@ -14,6 +14,7 @@ use symphonia::core::meta::MetadataOptions;
 use symphonia::core::probe::Hint;
 
 pub struct AudioPlayer {
+    levels: Arc<AtomicU64>,
     played_frames: Arc<AtomicU64>,
     sample_rate: Arc<AtomicU64>,
     paused: Arc<AtomicBool>,
@@ -34,6 +35,8 @@ impl AudioPlayer {
         let stop = Arc::new(AtomicBool::new(false));
         let error = Arc::new(Mutex::new(None));
 
+        let levels = Arc::new(AtomicU64::new(0));
+        let meter_out = levels.clone();
         let pf = played_frames.clone();
         let sr = sample_rate.clone();
         let pa = paused.clone();
@@ -43,7 +46,7 @@ impl AudioPlayer {
         let er = error.clone();
 
         thread::spawn(move || {
-            let res = run_audio_streaming(ogg_bytes, volume, pf, sr, pa, mu, st);
+            let res = run_audio_streaming(ogg_bytes, volume, pf, sr, pa, mu, st, meter_out);
             if let Err(e) = res {
                 if let Ok(mut g) = er.lock() {
                     *g = Some(e);
@@ -53,6 +56,7 @@ impl AudioPlayer {
         });
 
         Self {
+            levels,
             played_frames,
             sample_rate,
             paused,
@@ -62,6 +66,8 @@ impl AudioPlayer {
             error,
         }
     }
+
+    pub fn bands(&self) -> [f32;3] { crate::meter::unpack(self.levels.load(Ordering::Relaxed)) }
 
     pub fn time_sec(&self) -> f64 {
         let frames = self.played_frames.load(Ordering::Relaxed);
@@ -120,6 +126,7 @@ fn run_audio_streaming(
     paused: Arc<AtomicBool>,
     muted: Arc<AtomicBool>,
     stop: Arc<AtomicBool>,
+    meter_out: Arc<AtomicU64>,
 ) -> Result<(), String> {
     let cursor = Cursor::new(ogg_bytes);
     let mss = MediaSourceStream::new(Box::new(cursor), Default::default());
@@ -235,6 +242,7 @@ fn run_audio_streaming(
             let st = stop.clone();
             let dn = done.clone();
             let mut tmp = vec![0.0f32; out_channels];
+            let mut meter = crate::meter::Meter::new(out_rate);
             device.build_output_stream(
                 &stream_cfg,
                 move |data: &mut [f32], _| {
@@ -260,6 +268,7 @@ fn run_audio_streaming(
                             }
                             continue;
                         }
+                        meter.push(tmp.iter().sum::<f32>() / out_channels as f32);
                         if is_muted {
                             frame.fill(0.0);
                         } else {
@@ -269,6 +278,7 @@ fn run_audio_streaming(
                         }
                         frames_done += 1;
                     }
+                    meter_out.store(meter.packed(), Ordering::Relaxed);
                     pf.fetch_add(frames_done, Ordering::Relaxed);
                 },
                 err_fn,
@@ -284,6 +294,7 @@ fn run_audio_streaming(
             let st = stop.clone();
             let dn = done.clone();
             let mut tmp = vec![0.0f32; out_channels];
+            let mut meter = crate::meter::Meter::new(out_rate);
             device.build_output_stream(
                 &stream_cfg,
                 move |data: &mut [i16], _| {
@@ -309,6 +320,7 @@ fn run_audio_streaming(
                             }
                             continue;
                         }
+                        meter.push(tmp.iter().sum::<f32>() / out_channels as f32);
                         if is_muted {
                             frame.fill(0);
                         } else {
@@ -318,6 +330,7 @@ fn run_audio_streaming(
                         }
                         frames_done += 1;
                     }
+                    meter_out.store(meter.packed(), Ordering::Relaxed);
                     pf.fetch_add(frames_done, Ordering::Relaxed);
                 },
                 err_fn,

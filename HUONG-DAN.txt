@@ -1,0 +1,23 @@
+WINDOW DANCE 0.3.2 • Windows x64
+Cinnamley · nâng cấp với Codex từ commit 8d7bf5d
+
+Giải nén trọn bộ, mở WindowDance.exe và chọn bài. Thử First Dance (16 giây) trước.
+ALL THE TIME có chớp màu và chuyển động nhanh. Để Random Image và Control open desktop windows tắt nếu chỉ muốn xem khung của ứng dụng.
+
+Phím khi trình phát có tiêu điểm
+R  Bật/tắt Audio Reactive (mặc định tắt). Bass làm khung nảy và tăng bloom, dải trung đẩy ngang, treble tách RGB. Độ mạnh phụ thuộc đoạn nhạc và nội dung đang vẽ. Không cộng độ nảy vào cửa sổ ứng dụng ngoài.
+F  Đổi nền Off / Aurora / Sakura / Orbit
+Space  Tạm dừng hoặc tiếp tục
+M  Tắt hoặc mở tiếng
+Esc  Thoát
+Có thể chạy WindowDance.exe --map all-the-time --reactive
+
+DANCE STUDIO
+1. Mở DanceStudio.html bằng Chrome hoặc Edge. Chạy offline, không cần cài Rust. Chọn thư mục maps hoặc một thư mục bài nhạc. Studio chỉ xử lý file cục bộ.
+2. Chọn bài, bấm Space. Kéo trên sóng để tua. Đặt A trước B và bật Lặp A–B để tập một đoạn.
+3. Kéo một khung để thêm Move. Y tăng từ dưới lên. Đặt số phách bằng 0 để đến đích ngay. Nếu đặt lớn hơn 0, bấm phát để thấy chuyển động sau mốc. Nền và overlay không kéo được.
+4. Chọn Win và một Move trực tiếp để sửa thông số rồi bấm Cập nhật. Kéo vạch tím dưới sóng để dời thời điểm. Các Move trong tag vẫn phát nhưng không chỉnh trực tiếp. Hiện, Ẩn và Resize thêm cue tại đầu phát. Ctrl Z hoàn tác tối đa 30 lần.
+5. Để tạo bài mới, mở Tạo map tự động từ OGG, nhập BPM trước khi chọn OGG Vorbis. Studio tạo chuyển động bốn cửa sổ theo biên độ từng phách, không tự tạo lời.
+6. Xuất chart.json. Sao chép thư mục bài gốc sang maps/ten-moi, thay chart.json trong bản sao bằng file tải về. Với bài mới, chỉ cần đặt chart.json và OGG giữ nguyên tên vào cùng thư mục con. Kiểm tra tên file nếu trình duyệt thêm (1). Mở lại WindowDance.exe để cập nhật danh sách.
+
+Studio mô phỏng vị trí khung ở 1920 × 1080 và hiển thị lời dạng văn bản. Dùng EXE để xem hiệu ứng GPU, alpha, ảnh và chuyển động theo âm thanh trên desktop thật.

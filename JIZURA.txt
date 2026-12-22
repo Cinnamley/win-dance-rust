@@ -1,0 +1,14 @@
+WINDOW DANCE 0.3.2  •  SOLACE
+Cinnamley + Codex
+
+Giải nén cả gói và mở WindowDance.exe. Chọn Solace rồi Play. Để Backdrop FX ở Off. Phím Space tạm dừng, Esc thoát. Bài có chớp màu và chuyển động nhanh.
+Các đoạn kỹ thuật Jizura nằm trong nội dung của cửa sổ. Thử 00:39–00:43, 01:45–01:49 và 02:25–02:29. Giữ Random Image tắt để thấy chữ.
+
+DỰNG MAP
+1. Mở DanceStudio.html trong Edge hoặc Chrome. Chọn thư mục maps và tua trên sóng.
+2. Bấm Kỹ thuật Jizura, chọn nhóm rồi chọn kỹ thuật hoặc tìm theo tên. Xem thử tự lặp. Chỉnh chữ, bảng màu, giây bắt đầu và số phách.
+3. Chọn room có cửa sổ hiển thị lúc đó. Room 1 trong Solace là mặt chữ chung để ghép mảnh. Room 3 là lớp nền toàn màn hình với alpha 45% khi nội dung đặc. Các map khác có thể dùng room khác. Cue thay lớp chữ của room đã chọn trong khoảng phát. Chỉ dùng một cue Jizura tại mỗi thời điểm.
+4. Thêm vào timeline. Vạch cam đánh dấu cue. Chọn cue trong danh sách cạnh ô xem thử nhỏ để tua, sửa hoặc xóa. Ctrl Z hoàn tác. Màn mô phỏng chính thể hiện vị trí cửa sổ. Xem cắt mảnh thật trong EXE.
+5. Bấm Xuất map. Đợi trình duyệt dựng xong. Giải nén chart.json và chart.wdj vào bản sao thư mục bài nhạc, cạnh file OGG. Mở lại player. Khi xóa hết cue chỉ còn file JSON, bỏ file chart.wdj cũ trong bản sao.
+
+Studio chạy offline, dùng font có trên máy. Một số hiệu ứng tùy độ dài chữ, font và dữ liệu bài. Gói xuất dùng khung 704 × 396, khoảng 24 hình/giây, giới hạn 256 MiB cho chart.wdj. File này lưu khung đã dựng. EXE không cần trình duyệt. Khi sửa thời gian hoặc chữ phải xuất lại cả cặp. Script rebuild.py của Solace tạo lại chuyển động gốc, không dựng lại lớp Jizura.

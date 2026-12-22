@@ -1,6 +1,31 @@
 # Window Dance
+ See JIZURA.txt for the 0.3.2 player and Studio controls.
 
 Engine Rust cho Windows điều khiển tối đa 8 cửa sổ theo nhạc. Mỗi bài nằm trong một thư mục con của `maps`. Có thể đổi nhạc và sửa chuyển động mà không cần biên dịch lại.
+
+## 0.3.2 · Dance Studio và Audio Reactive
+
+Xem [hướng dẫn sử dụng](HUONG-DAN.txt). Player vẫn build bằng build.ps1. Phím R hoặc --reactive bật phản ứng theo âm thanh. Studio là trình biên tập offline riêng, dùng WebAssembly biên dịch từ các module Rust của player.
+
+Map Solace lưu dữ liệu Jizura trong ba phần `chart.wdj.part00` đến `chart.wdj.part02`. Lần đầu chạy `build.ps1`, script ghép các phần, kiểm tra SHA-256 và tạo `maps/solace/chart.wdj` nếu chưa có. Nếu dùng Cargo trực tiếp, chạy lệnh sau trong **cmd.exe** từ thư mục gốc trước khi chơi Solace.
+
+```bat
+cd maps\solace
+if not exist chart.wdj copy /b chart.wdj.part00+chart.wdj.part01+chart.wdj.part02 chart.wdj
+cd ..\..
+```
+
+Khi đóng gói Solace, giữ `chart.wdj` cạnh `chart.json` và bỏ ba tệp `.part*`. Nếu xóa lớp Jizura, chuyển cả ba phần ra khỏi thư mục map để script không tạo lại lớp này.
+
+Build Studio từ thư mục gốc bằng Rust và Python 3.
+
+```sh
+rustup target add wasm32-unknown-unknown
+cargo build --manifest-path studio/Cargo.toml --locked --release --target wasm32-unknown-unknown
+python studio/bundle.py
+```
+
+Mở bin/DanceStudio.html. Khi đóng gói, đặt HTML và WindowDance.exe cạnh thư mục maps. Kiểm tra ba dải tần bằng cargo test --bin WindowDance separates_bands_and_releases trên Windows.
 
 ## Chạy ALL THE TIME
 
@@ -28,7 +53,7 @@ Bạn có thể bấm xuyên qua nền, hiệu ứng và lời bài hát không 
 | Sakura | Hai lớp cánh hoa hồng rơi và xoay với tốc độ khác nhau |
 | Orbit | Vòng sáng đổi màu với một điểm sáng chạy quanh, co giãn theo nhịp |
 
-Các hiệu ứng được vẽ trên GPU, không cần tải ảnh hoặc bật Random Image. Mặc định là **Off**. Hãy thử ở đầu Still Shining. Hiệu ứng chỉ hiện qua phần trong suốt của nền toàn màn hình và tự ngắt khi có cửa sổ nhỏ đang dùng chung phòng với nền. Map không có nền toàn màn hình như First Dance sẽ không hiện hiệu ứng này.
+Các hiệu ứng được vẽ trên GPU, không cần tải ảnh hoặc bật Random Image. Launcher mặc định chọn **Off**. Hãy thử ở đầu Still Shining. Hiệu ứng chỉ hiện qua phần trong suốt của nền toàn màn hình và tự ngắt khi có cửa sổ nhỏ đang dùng chung phòng với nền. Map không có nền toàn màn hình như First Dance sẽ không hiện hiệu ứng này.
 
 Bật **Control open desktop windows** hoặc thêm `--user-windows` để tối đa 7 cửa sổ ngoài di chuyển theo map, kể cả khi đi qua mép màn hình chính. Hãy để Folder ở kích thước thường trước khi chạy. Trình phát bỏ qua cửa sổ thu nhỏ hoặc phóng to hết màn hình. Khi map ẩn cửa sổ hoặc bạn thoát bằng Esc, trình phát yêu cầu ứng dụng trả cửa sổ về vị trí và kích thước ban đầu.
 
