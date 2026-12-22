@@ -122,6 +122,7 @@ pub struct ActiveFloatingText {
     pub lines: Vec<Vec<String>>,
     pub total_steps: usize,
     pub current_step: usize,
+    pub step_at: f64,
     pub font: TextFont,
     pub color: [f32; 4],
     pub outline_color: [f32; 4],
@@ -147,6 +148,7 @@ impl ActiveFloatingText {
             lines,
             total_steps: total_steps.max(1),
             current_step: 0,
+            step_at: now,
             font: ev.font,
             color: ev.color,
             outline_color: ev.outline_color,
@@ -182,6 +184,7 @@ impl ActiveFloatingText {
     pub fn advance(&mut self, now: f64, fade_out_dur_override: Option<f64>) {
         if self.current_step + 1 < self.total_steps {
             self.current_step += 1;
+            self.step_at = now;
         } else if self.finished_at.is_none() {
             self.finished_at = Some(now);
             if fade_out_dur_override == Some(0.0) && self.mode != FloatingTextMode::Never {

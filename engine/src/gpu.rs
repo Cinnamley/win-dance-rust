@@ -686,9 +686,11 @@ impl GpuRenderer {
             // Compute text signature for this room so ab_glyph only rasterizes when text changes.
             let mut hasher = DefaultHasher::new();
             let mut count = 0usize;
+            let mut step_at = 0.0f64;
             for t in engine.room_texts(ri) {
                 let a_q = (t.alpha(now) * 100.0).round() as u32;
                 if a_q > 0 {
+                    step_at = step_at.max(t.step_at);
                     t.id.hash(&mut hasher);
                     t.created_at.to_bits().hash(&mut hasher);
                     t.current_step.hash(&mut hasher);
@@ -696,15 +698,21 @@ impl GpuRenderer {
                     count += 1;
                 }
             }
-            let native = tech.native.as_ref().and_then(|d|
+            // The intro warning remains readable even with the lyric layer off.
+            let timed = engine.chart.jizura_lyrics && count > 0 && now >= 4.0;
+            let lyrics = timed && !tech.hide_lyrics;
+            let native = tech.native.as_ref().filter(|_| !timed && !tech.hide_lyrics).and_then(|d|
                 d.at(now, ri).map(|(i,c)| (d,i,c))
             );
             let frame = tech.index(now, ri);
-            let sig = if let Some((_,i,_)) = native { (1u64 << 62) + 2 * i as u64 } else if let Some(i) = frame { 2 * (i as u64 + 1) } else if count == 0 { 0 } else { hasher.finish() | 1 };
+            let has_deco = !tech.hide_deco && engine.decorations.iter()
+                .any(|dec| dec.visible && dec.def.rooms.contains(&ri));
+            let sig = if tech.hide_lyrics && (timed || !engine.chart.jizura_lyrics) { 0 }
+                else if let Some((_,i,_)) = native { (1u64 << 62) + 2 * i as u64 } else if let Some(i) = frame { 2 * (i as u64 + 1) } else if count == 0 { 0 } else { hasher.finish() | 1 };
             let prev_sig = self.rooms[ri].last_text_sig;
             // Geometry/color filters cannot create covered pixels on an empty
             // room. Keep the shader effects that generate their own alpha.
-            let empty = sig == 0 && engine.decorations.is_empty()
+            let empty = sig == 0 && !has_deco
                 && bg_col[3] <= 0.002 && fg_col[3] <= 0.002;
             // Only the dedicated full-screen layer may receive procedural art.
             let ambient = if fx != 0 && engine.backdrop && engine.windows[0].room_index == ri as i32
@@ -718,7 +726,7 @@ impl GpuRenderer {
             // A moving viewport can reuse an unchanged room. Never reuse postprocessed
             // frames, even if the text itself is still the same.
             let direct = plain && ambient == 0;
-            let reusable = native.is_none() && plain && engine.decorations.is_empty()
+            let reusable = native.is_none() && !lyrics && plain && !has_deco
                 && bg_col[3] <= 0.002 && fg_col[3] <= 0.002;
             if reusable && self.rooms[ri].backdrop_key == key && self.rooms[ri].static_readback && sig == prev_sig
                 && layered_out[ri].as_ref().is_some_and(|pixels| !pixels.is_empty())
@@ -733,10 +741,12 @@ impl GpuRenderer {
                 prev_has
             } else if let Some((d,_,cue)) = native {
                 self.text_raster.native_mask(&cue.text, d.wide)
-            } else if let Some(i) = frame {
-                tech.render(i, &mut self.text_raster.buffer) || self.text_raster.draw_room_texts(engine.room_texts(ri), now)
             } else if sig == 0 {
                 false
+            } else if lyrics {
+                self.text_raster.lyric_mask(engine.room_texts(ri), now) > 0
+            } else if let Some(i) = frame {
+                tech.render(i, &mut self.text_raster.buffer) || self.text_raster.draw_room_texts(engine.room_texts(ri), now)
             } else {
                 self.text_raster.draw_room_texts(engine.room_texts(ri), now)
             };
@@ -765,12 +775,24 @@ impl GpuRenderer {
                 }),
             );
 
-            if has_text && (native.is_some() || sig != prev_sig) {
+            if has_text && (lyrics || native.is_some() || sig != prev_sig) {
                 let mut u = SpriteUniform {
                     rect: [BASE_W_F*0.5, BASE_H_F*0.5, BASE_W_F, BASE_H_F],
                     params: [0.,1.,0.,2.], cam: [50.,50.,BASE_W_F,BASE_H_F], color: [1.;4],
                 };
-                if let Some((d,_,cue)) = native {
+                if lyrics {
+                    let beat = ((now-engine.chart.offset_sec)/engine.crotchet) as f32;
+                    let age = ((now-step_at)/engine.crotchet).clamp(0.,1.) as f32;
+                    u.params = [0.,age,beat,19.]; // native_text kind 16
+                    u.cam[0] = 2.;
+                    u.cam[1] = 1.;
+                    u.color = [0.,0.835,1.,0.75];
+                    if let Some(d) = &tech.native {
+                        u.cam[0] = d.chroma;
+                        u.cam[1] = d.motion;
+                        u.color = [d.accent[0],d.accent[1],d.accent[2],d.bloom];
+                    }
+                } else if let Some((d,_,cue)) = native {
                     let p = ((now-cue.start)/(cue.end-cue.start)) as f32;
                     let beat = ((now-engine.chart.offset_sec)/engine.crotchet) as f32;
                     let kick = if d.impact { bands[0]*0.09 } else { 0. };
@@ -808,7 +830,7 @@ impl GpuRenderer {
             // Upload decoration uniforms for sprites visible in this room.
             let mut active_decs = Vec::new();
             for (di, dec) in engine.decorations.iter().enumerate() {
-                if !dec.visible || !dec.def.rooms.contains(&ri) {
+                if tech.hide_deco || !dec.visible || !dec.def.rooms.contains(&ri) {
                     continue;
                 }
                 let dg = &self.decs[di];

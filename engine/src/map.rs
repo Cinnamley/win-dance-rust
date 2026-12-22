@@ -1,10 +1,14 @@
 use crate::{chart, easing};
 use std::path::{Path, PathBuf};
 // Lite keeps timed text, room flashes and filters without decoration assets.
-pub fn prepare(mut c: chart::Chart) -> chart::Chart {
+pub fn prepare(c: chart::Chart) -> chart::Chart {
+    prepare_layers(c, false)
+}
+
+fn prepare_layers(mut c: chart::Chart, deco: bool) -> chart::Chart {
     use chart::EventKind::*;
 
-    c.decorations.clear();
+    if !deco { c.decorations.clear(); }
     // Keep the map timing and endpoints. Only direct moves ease to a stop
     // without overshoot; dedicated shake, bounce and resize cues stay intact.
     let smooth = c.smooth_moves;
@@ -22,7 +26,7 @@ pub fn prepare(mut c: chart::Chart) -> chart::Chart {
     }
     use chart::VfxPreset::*;
     c.events.retain(|e| match &e.kind {
-        MoveDecoration(_) | SetVisible { .. } => false,
+        MoveDecoration(_) | SetVisible { .. } => deco,
         SetVfxPreset(v) => !matches!(
             v.preset,
             Blizzard
@@ -122,7 +126,8 @@ pub fn load(path: &Path) -> Result<(chart::Chart, Vec<u8>), String> {
     {
         return Err(format!("{}: expected Ogg Vorbis", audio.display()));
     }
-    Ok((prepare(chart), music))
+    let deco = chart.deco_layer;
+    Ok((prepare_layers(chart, deco), music))
 }
 
 #[test]

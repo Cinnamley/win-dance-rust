@@ -2,11 +2,15 @@
 
 Engine Rust cho Windows điều khiển tối đa 8 cửa sổ theo nhạc. Mỗi bài nằm trong một thư mục con của `maps`. Có thể đổi nhạc và sửa chuyển động mà không cần biên dịch lại.
 
-## 0.4.0 alpha 1 · Chữ động bằng Rust và WGSL
+## 0.4.0 alpha 2 · Chữ động bằng Rust và WGSL
 
 Chạy `WindowDance.exe --map still-shining`. Phím R bật chuyển động theo âm thanh, Space tạm dừng và Esc thoát. Có chớp sáng và cửa sổ di chuyển nhanh.
 
-Still Shining dùng 13 cue trong `maps/still-shining/chart.json` và không cần `chart.wdj`. Rust đọc thời gian phát, tạo mặt nạ chữ khi đổi cue và truyền tiến độ cùng nhịp vào shader. GPU xử lý hiệu ứng mỗi khung. Tốc độ trình bày phụ thuộc máy, tối đa 120 FPS theo vòng lặp hiện tại.
+Still Shining dùng 3 cue tiêu đề mở đầu trong `maps/still-shining/chart.json` và không cần `chart.wdj`. Rust đọc thời gian phát, tạo mặt nạ chữ khi đổi cue và truyền tiến độ cùng nhịp vào shader. GPU xử lý hiệu ứng mỗi khung. Tốc độ trình bày phụ thuộc máy, tối đa 120 FPS theo vòng lặp hiện tại.
+
+Lời Still Shining dùng đồng hồ âm thanh và mốc FloatingText / AdvanceText của map. Jizura tô âm tiết đang hát, giữ vị trí chia cửa sổ, gộp bản đổ bóng trùng và không vẽ lại lớp chữ cũ. Phím **L** bật tắt chữ, **D** bật tắt trang trí. Cảnh báo đầu bài vẫn hiện. Khi bật lại, cả hai lớp tiếp tục theo thời gian hiện tại.
+
+Trong chart, `jizuraLyrics` bật chế độ lời và `decoLayer` bật hình trang trí. Mỗi hình PNG được đọc một lần từ thư mục `deco` cạnh chart, hoặc từ thư mục bài nếu không có trong `deco`. Tên file và chuyển động nằm trong chart. 13 sprite dùng 11 ảnh, 4 đối tượng không có tệp ảnh được bỏ qua. Studio chỉ mô phỏng lời và cửa sổ, không hiển thị lớp PNG của player.
 
 Player đọc preset theo thứ tự ưu tiên sau, lấy tệp đầu tiên tìm thấy khi mở bài.
 

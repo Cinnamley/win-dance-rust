@@ -12,6 +12,8 @@ struct Frame {
 }
 #[derive(Default)]
 pub struct Track {
+    pub hide_deco: bool,
+    pub hide_lyrics: bool,
     pub native: Option<crate::native::Director>,
     bytes: Vec<u8>,
     frames: Vec<Frame>,
@@ -65,7 +67,7 @@ impl Track {
             pos += len;
             last = end;
         }
-        Some(Self { bytes, frames, native: None })
+        Some(Self { bytes, frames, ..Self::default() })
     }
     pub fn index(&self, t: f64, room: usize) -> Option<usize> {
         let ms = (t * 1000.) as u32;

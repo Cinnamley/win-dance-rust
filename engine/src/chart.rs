@@ -437,6 +437,8 @@ pub struct DecorationDef {
 
 #[derive(Clone, Debug)]
 pub struct Chart {
+    pub jizura_lyrics: bool,
+    pub deco_layer: bool,
     pub title: String,
     pub song_file: String,
     pub beats_per_bar: f64,
@@ -946,6 +948,8 @@ pub fn load_chart(json_bytes: &[u8]) -> Result<Chart, String> {
         .unwrap_or_default();
 
     Ok(Chart {
+        jizura_lyrics: doc["jizuraLyrics"].as_bool().unwrap_or(false),
+        deco_layer: doc["decoLayer"].as_bool().unwrap_or(false),
         title: doc["title"].as_str().unwrap_or("Window Dance").to_owned(),
         primary_backdrop: doc["primaryBackdrop"].as_bool().unwrap_or(false),
         smooth_moves: doc["smoothMoves"].as_bool().unwrap_or(false),

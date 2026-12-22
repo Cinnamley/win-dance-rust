@@ -77,6 +77,33 @@ impl TextRasterizer {
         self.buffer.fill(0);
     }
 
+    // Use chart anchors for split windows, but emit a single Jizura mask.
+    // Red marks the current syllable, alpha carries antialiasing and fades.
+    pub fn lyric_mask<'a>(&mut self, texts: impl Iterator<Item=&'a ActiveFloatingText>, now: f64) -> usize {
+        self.clear();
+        let mut seen: Vec<(String, [f64;2])> = Vec::new();
+        for t in texts {
+            let alpha = t.alpha(now);
+            if alpha <= 0.004 { continue; }
+            let lines = t.visible_lines();
+            let key = lines.join(" ").split_whitespace().collect::<Vec<_>>().join(" ");
+            if key.is_empty() || seen.iter().any(|(s, pos)| *s == key &&
+                (t.pos[0]-pos[0]).abs() <= 1.5 && (t.pos[1]-pos[1]).abs() <= 1.5) { continue; }
+            let font = if t.size >= 30. { self.font_flash.as_ref().or(self.font_default.as_ref()) }
+                else { self.font_default.as_ref() };
+            let Some(font) = font else { continue };
+            let mut mask = t.clone();
+            mask.color = [0.,0.,0.,1.];
+            mask.outline_color = [0.;4];
+            let tail = t.lines.iter().flatten().nth(t.current_step)
+                .map(|s| s.chars().filter(|c| *c != '\n').count()).unwrap_or(0);
+            let total: usize = lines.iter().map(|s| s.chars().count()).sum();
+            Self::render_item(&mut self.buffer,font,&mask,&lines,alpha,Some(total.saturating_sub(tail)));
+            seen.push((key,t.pos));
+        }
+        seen.len()
+    }
+
     pub fn draw_room_texts<'a>(
         &mut self,
         texts: impl Iterator<Item = &'a ActiveFloatingText>,
@@ -101,7 +128,7 @@ impl TextRasterizer {
             let Some(font) = font else {
                 continue;
             };
-            Self::render_item(&mut self.buffer, font, txt, &lines, alpha);
+            Self::render_item(&mut self.buffer, font, txt, &lines, alpha, None);
         }
         drew
     }
@@ -112,6 +139,7 @@ impl TextRasterizer {
         txt: &ActiveFloatingText,
         lines: &[String],
         alpha: f32,
+        highlight: Option<usize>,
     ) {
         // Rhythm Doctor text sizes on 352x198: Default=8 (~10px on 704x396), Flash=32/55.
         let px = (txt.size as f32 * 0.62 * TEXT_SCALE).clamp(10.0, 128.0);
@@ -165,13 +193,17 @@ impl TextRasterizer {
             if pass == 0 && !draw_outline {
                 continue;
             }
+            let mut index = 0;
             for (li, (parts, lw)) in parsed.iter().enumerate() {
                 let mut pen_x = anchor_x - lw * ha;
                 let baseline_y = top_y + li as f32 * line_h + scaled.ascent();
                 let mut prev = None;
                 for (text, color) in parts {
-                    let col = if pass == 0 { outline_color } else { *color };
                     for ch in text.chars() {
+                        let col = if let Some(first) = highlight {
+                            [if index >= first { 1. } else { 0. }, 0., 0., alpha]
+                        } else if pass == 0 { outline_color } else { *color };
+                        index += 1;
                         let gid = font.glyph_id(ch);
                         if let Some(p) = prev {
                             pen_x += scaled.kern(p, gid);

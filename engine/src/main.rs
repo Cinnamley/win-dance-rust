@@ -943,6 +943,8 @@ impl ApplicationHandler for App {
                         PhysicalKey::Code(KeyCode::KeyF) => {
                             self.fx = (self.fx + 1) % menu::BACKDROPS.len();
                         }
+                        PhysicalKey::Code(KeyCode::KeyD) => self.tech.hide_deco = !self.tech.hide_deco,
+                        PhysicalKey::Code(KeyCode::KeyL) => self.tech.hide_lyrics = !self.tech.hide_lyrics,
                         PhysicalKey::Code(KeyCode::KeyR) => self.reactive = !self.reactive,
                         PhysicalKey::Code(KeyCode::KeyM) => self.audio.toggle_mute(),
                         _ => {}
@@ -1277,7 +1279,9 @@ fn run() -> Result<(), String> {
         map::resolve(&args[1..])?
     };
 
-    let (chart, music) = map::load(&path)?;
+    let (mut chart, music) = map::load(&path)?;
+    let images = assets::deco_images(&path, &mut chart);
+    println!("deco_images={} sprites={}", images.len(), chart.decorations.len());
     println!("{} | {} BPM | {} beats/bar | {}", chart.title, chart.bpm, chart.beats_per_bar, path.display());
     if args.iter().any(|a| a == "--test") {
         let track = tech::Track::read(&path);
@@ -1311,6 +1315,7 @@ fn run() -> Result<(), String> {
     };
     let event_loop = EventLoop::new().expect("create event loop");
     let mut app = App::new(smoke, chart, music, sw, sh, asset_lib, user_win_ctrl);
+    app.images = images;
     app.tech = tech::Track::read(&path);
     app.fx = fx;
     app.photo_mode = enable_random_image;

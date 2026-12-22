@@ -106,7 +106,14 @@ fn native_text(uv: vec2<f32>) -> vec4<f32> {
         case 15: { q += vec2<f32>(cos(p*6.283185),sin(p*6.283185))*m*0.04; }
         default: {}
     }
-    let ink = textureSampleLevel(spr_tex,spr_samp,q,0.0).a;
+    let mask = textureSampleLevel(spr_tex,spr_samp,q,0.0);
+    let ink = mask.a;
+    if (kind == 16) {
+        // Highlight the newest syllable without moving a split-window crop.
+        let attack = exp(-5.0*p);
+        let sweep = 1.0-smoothstep(0.0,0.15,abs(uv.x-fract(beat*0.25)));
+        shine = 0.32 + mask.r*(0.30+0.32*attack) + sweep*0.16*m;
+    }
     var halo = 0.0;
     if (spr.color.a > 0.0) {
         for (var i=0; i<8; i++) {
@@ -119,7 +126,11 @@ fn native_text(uv: vec2<f32>) -> vec4<f32> {
     let shift = vec2<f32>(px.x*spr.cam.x*split,0.0);
     let ghost = textureSampleLevel(spr_tex,spr_samp,q+shift,0.0).a*split;
     let glow = halo*spr.color.a*(0.44+shine);
-    let rgb = mix(spr.color.rgb,vec3<f32>(1.0),ink*(0.34+0.66*shine));
+    var rgb = mix(spr.color.rgb,vec3<f32>(1.0),ink*(0.34+0.66*shine));
+    if (kind == 16) {
+        let active_ink = mix(spr.color.rgb, vec3<f32>(1.0),0.16+0.3*exp(-5.0*p));
+        rgb = mix(spr.color.rgb, mix(vec3<f32>(0.92,0.96,1.0),active_ink,mask.r),smoothstep(0.0,0.55,ink));
+    }
     return vec4<f32>(mix(rgb,vec3<f32>(0.72,0.48,1.0),ghost*(1.0-ink)),clamp(max(ink,max(glow,ghost*0.65))*alpha,0.0,1.0));
 }
 

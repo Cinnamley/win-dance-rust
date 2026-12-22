@@ -392,3 +392,24 @@ mod tests {
         assert_eq!(dst[center + 3], 255); // A
     }
 }
+
+// Map sprites are never selected from the user's photo library. Missing sprites
+// are removed before GameEngine sorts the definitions and GPU bindings together.
+pub fn deco_images(chart_path: &Path, chart: &mut crate::chart::Chart)
+    -> std::collections::HashMap<String, (u32, u32, Vec<u8>)>
+{
+    let mut images = std::collections::HashMap::new();
+    let root = chart_path.parent().unwrap_or(Path::new("."));
+    chart.decorations.retain(|def| {
+        let name = &def.filename;
+        if images.contains_key(name) { return true; }
+        if !matches!(Path::new(name).components().collect::<Vec<_>>().as_slice(),
+            [std::path::Component::Normal(_)]) { return false; }
+        let mut path = root.join("deco").join(name);
+        if !path.is_file() { path = root.join(name); }
+        let Some(img) = load_image_scaled(&path, 2048) else { return false };
+        images.insert(name.clone(), (img.w, img.h, img.rgba));
+        true
+    });
+    images
+}

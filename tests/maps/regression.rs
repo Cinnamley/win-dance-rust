@@ -458,3 +458,34 @@ fn chart_loads_all_vfx_and_nested_tags() {
         ch.events.len()
     );
 }
+
+#[test]
+fn shining_layers_keep_timing_and_remove_shadow_duplicates() {
+    let path = std::path::Path::new("maps/still-shining/chart.json");
+    let (mut c,_) = map::load(path).unwrap();
+    assert!(c.jizura_lyrics && c.deco_layer);
+    assert_eq!(assets::deco_images(path, &mut c).len(), 11);
+    assert_eq!(c.decorations.len(), 13);
+    let mut game = GameEngine::new(c,1920.,1080.);
+    let mut mask = text::TextRasterizer::new();
+    let t = (10.*8.+0.6)*game.crotchet;
+    game.update(t);
+    assert_eq!(mask.lyric_mask(game.room_texts(3),t),1);
+    let next = (10.*8.+1.1)*game.crotchet;
+    game.update(next);
+    assert_eq!(mask.lyric_mask(game.room_texts(3),next),1);
+    let mut pixels = mask.buffer.chunks_exact(4);
+    assert!(pixels.clone().any(|x| x[0]>200 && x[3]>0));
+    assert!(pixels.any(|x| x[0]==0 && x[3]>0));
+    let t = (12.*8.+2.1)*game.crotchet;
+    game.update(t);
+    assert_eq!(mask.lyric_mask(game.room_texts(3),t),1);
+    let mut shown = false;
+    for i in 0..game.chart.events.len() {
+        let at = game.chart.events[i].time_sec;
+        if at <= t { continue; }
+        game.update(at);
+        shown |= game.decorations.iter().any(|d| d.visible);
+    }
+    assert!(shown);
+}
