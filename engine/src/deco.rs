@@ -33,10 +33,18 @@ pub fn frame(d: &DecorationState, size: [f32; 2], now: f64, beat_sec: f64) -> Op
             [0.50, 0.75, 1.0, 0.16 + 0.05 * pulse]
         }
         Ribbon => {
-            // Stack strands instead of stretching a one-pixel line 25x.
-            repeat[1] = sy.abs();
-            scroll[0] = age / 8.0;
-            [0.78, 0.63, 1.0, 0.46]
+            // The PNG is one strand, not a 64px-wide panel. Cover the
+            // projected room along both local axes, even after a quarter turn.
+            let (s, c) = angle.sin_cos();
+            let span = 352.0 * c.abs() + 198.0 * s.abs();
+            let cross = (198.0 * c.abs() + 352.0 * s.abs()).min(h.abs());
+            w = sx.signum() * span;
+            h = sy.signum() * cross;
+            // Use scale as the intended coverage, with more breathing room
+            // between strands. Center the UVs so rotation keeps the pivot.
+            repeat = [span / (size[0] * sx.abs() * 1.5), cross / (size[1] * 2.0)];
+            scroll = [0.5 - repeat[0] * 0.5 + age / 16.0, 0.5 - repeat[1] * 0.5];
+            [0.64, 0.88, 0.96, 0.16]
         }
         Border => {
             // Keep both edges inside the room as the chart zooms and rotates.

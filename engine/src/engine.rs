@@ -541,8 +541,21 @@ impl RoomVfx {
         }
     }
 
+    pub fn deco_effect_active(&self, now: f64) -> bool {
+        self.snow.get(now) > 0.01
+            || self.blizzard.get(now) > 0.01
+            || self.embers.get(now) > 0.01
+            || self.diamonds.get(now) > 0.01
+            || self.confetti.get(now) > 0.01
+            || (self.confetti_burst_active && now - self.confetti_burst_at < 4.5)
+            || self.matrix > 0.01
+            || self.eyes_small.get(now) > 0.01
+            || self.numbers_above_pulses > 0.01
+    }
+
     pub fn generates_pixels(&self, now: f64) -> bool {
-        self.rain.get(now) > 0.5
+        self.deco_effect_active(now)
+            || self.rain.get(now) > 0.5
             || self.noise.get(now) > 0.005
             || self.grain.get(now).abs() > 0.5
     }
@@ -576,16 +589,8 @@ impl RoomVfx {
             || self.hall_of_mirrors > 0.01
             || self.scroll_active
             || self.rain.get(now) > 0.01
-            || self.snow.get(now) > 0.01
-            || self.blizzard.get(now) > 0.01
-            || self.embers.get(now) > 0.01
-            || self.diamonds.get(now) > 0.01
-            || self.confetti.get(now) > 0.01
-            || (self.confetti_burst_active && now - self.confetti_burst_at < 4.5)
-            || self.matrix > 0.01
-            || self.eyes_small.get(now) > 0.01
+            || self.deco_effect_active(now)
             || self.funk > 0.01
-            || self.numbers_above_pulses > 0.01
             || self.bass_drop_on_hit
             || self.shake_on_hb
             || self.shake_on_hit
@@ -711,7 +716,8 @@ impl RoomVfx {
             embers_color: self.embers_color,
             diamonds_color: self.diamonds_color,
             eyes_color: self.eyes_color,
-            backdrop_fx: [0.0; 4],
+            backdrop_fx: [0.0, self.eyes_dir[0] as f32, self.eyes_dir[1] as f32,
+                if self.deco_effect_active(now) { 1.0 } else { 0.0 }],
         }
     }
 }

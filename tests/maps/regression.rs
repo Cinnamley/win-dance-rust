@@ -527,9 +527,10 @@ fn typed_decorations_use_room_layout_and_song_time() {
     assert_eq!(grid.repeat, [22.; 2]);
     assert_eq!(grid.rect[2], 352.);
     let ribbon = sample(Ribbon, [64., 16.], [1., 25.], 2.);
-    assert_eq!(ribbon.repeat, [1., 25.]);
-    assert_eq!(ribbon.scroll[0], 0.);
-    assert_eq!(sample(Ribbon, [64., 16.], [1., 25.], 2.5).scroll[0], 0.125);
+    assert_eq!(ribbon.rect[2..], [352., 198.]);
+    assert!(ribbon.repeat[0] > 3. && ribbon.repeat[1] > 6.);
+    let later = sample(Ribbon, [64., 16.], [1., 25.], 2.5);
+    assert!((later.scroll[0] - ribbon.scroll[0] - 0.0625).abs() < 0.0001);
     let halo = sample(Halo, [64.; 2], [5.5; 2], 2.);
     assert!(halo.rect[2] <= 198. && halo.rect[2] == halo.rect[3]);
     let near = sample(CloudNear, [352.,198.], [1.; 2], 3.);
@@ -570,4 +571,40 @@ fn shining_uses_all_thirteen_objects_during_playback() {
     assert_eq!(drawn.len(), 13, "drawn objects: {drawn:?}");
     let ball = game.decorations.iter().find(|d| d.def.asset_class == chart::AssetClass::Ball).unwrap();
     assert!((ball.shown_at / game.crotchet - (73. * 8. + 5.5)).abs() < 0.001);
+}
+
+#[test]
+fn ribbon_covers_the_room_before_and_after_rotation() {
+    let mut game = GameEngine::new(chart::load_chart(CHART_BYTES).unwrap(), 1920., 1080.);
+    for (t, vertical) in [(6., true), (27., false), (134., true), (145., false), (252., true)] {
+        game.update(t);
+        let ribbon = game.decorations.iter()
+            .find(|d| d.def.asset_class == chart::AssetClass::Ribbon).unwrap();
+        let f = deco::frame(ribbon, [64., 16.], t, game.crotchet).unwrap();
+        assert_eq!(f.angle.cos().abs() > 0.9, vertical);
+        let (w, h) = if vertical { (f.rect[2], f.rect[3]) } else { (f.rect[3], f.rect[2]) };
+        assert!((w - 352.).abs() < 0.01 && (h - 198.).abs() < 0.01);
+        assert!(f.repeat[0] >= 2. && f.color[3] < 0.2);
+    }
+}
+
+#[test]
+fn chart_art_reaches_the_shader_even_in_empty_rooms() {
+    let path = std::path::Path::new("maps/still-shining/chart.json");
+    let (c, _) = map::load(path, true).unwrap();
+    assert_eq!(c.total_vfx_events, 921);
+    assert_eq!(lite_chart().total_vfx_events, 903);
+    let mut presets = std::collections::HashSet::new();
+    for event in &c.events {
+        let chart::EventKind::SetVfxPreset(v) = &event.kind else { continue };
+        let mut fx = engine::RoomVfx::default();
+        fx.apply(v, 1., 1./3.);
+        if !fx.deco_effect_active(1.1) { continue; }
+        assert!(fx.generates_pixels(1.1) && fx.has_active_effect(1.1));
+        assert_eq!(fx.pack_uniforms(1.1, 1./3.).backdrop_fx[3], 1.);
+        presets.insert(format!("{:?}", v.preset));
+        fx.disable_all(1.2);
+        assert!(!fx.deco_effect_active(1.2));
+    }
+    assert_eq!(presets.len(), 9, "{presets:?}");
 }

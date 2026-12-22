@@ -27,7 +27,7 @@ fn prepare_layers(mut c: chart::Chart, deco: bool) -> chart::Chart {
     use chart::VfxPreset::*;
     c.events.retain(|e| match &e.kind {
         MoveDecoration(_) | SetVisible { .. } => deco,
-        SetVfxPreset(v) => !matches!(
+        SetVfxPreset(v) => deco || !matches!(
             v.preset,
             Blizzard
                 | Confetti

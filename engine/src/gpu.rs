@@ -902,6 +902,7 @@ impl GpuRenderer {
             if !direct {
                 let mut uni = rstate.vfx.pack_uniforms(now, engine.crotchet);
                 uni.backdrop_fx[0] = ambient as f32;
+                if tech.hide_deco { uni.backdrop_fx[3] = 0.0; }
                 if pulse {
                     uni.p6[0] = uni.p6[0].max(12. * bands[0]);
                     if uni.p0[0].abs() < 36. * bands[2] { uni.p0[0] = 36. * bands[2]; }

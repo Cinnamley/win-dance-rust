@@ -447,6 +447,80 @@ fn backdrop_art(uv: vec2<f32>, t: f32, beat: f32, mode: f32) -> vec4<f32> {
         vec4<f32>(mix(cyan, violet, hue), 1.0) * glow * (1.0 - sparkle);
 }
 
+// Premultiplied chart art, behind the current room. One sample per cell,
+// no particle buffers or frame-to-frame state.
+fn ink(col: vec3<f32>, opacity: f32) -> vec4<f32> {
+    let a = clamp(opacity, 0.0, 1.0);
+    return vec4<f32>(col * a, a);
+}
+
+fn chart_art(uv: vec2<f32>, t: f32, beat: f32) -> vec4<f32> {
+    let p = uv * vec2<f32>(352.0, 198.0);
+    var art = vec4<f32>(0.0);
+    if (vfx.p10.w > 0.5) {
+        let x = floor(p.x / 12.0);
+        let seed = hash11(x);
+        let y = p.y / 12.0 - t * (2.0 + seed * 2.0);
+        let trail = fract(floor(y) / 11.0 + seed);
+        let q = vec2<f32>(fract(p.x / 12.0), fract(y)) - 0.5;
+        let zero = abs(length(q * vec2<f32>(1.5, 1.0)) - 0.26);
+        let one = max(abs(q.x), abs(q.y) - 0.22);
+        let digit = select(zero, one, hash21(vec2<f32>(x, floor(y))) > 0.5);
+        art += ink(vec3<f32>(0.27, 0.96, 0.60), (1.0 - smoothstep(0.025, 0.09, digit)) * trail * trail * 0.28);
+    }
+    if (vfx.p9.w > 0.01 || vfx.p10.x > 0.01) {
+        let g = (p + vec2<f32>(sin(t) * 5.0, t * 18.0)) / 24.0;
+        let r = hash22(floor(g));
+        let q = abs(fract(g) - 0.2 - r * 0.6);
+        let glow = 1.0 - smoothstep(0.0, 0.11, length(q));
+        let gem = 1.0 - smoothstep(0.012, 0.057, abs(q.x + q.y - 0.14));
+        art += ink(vfx.embers_color.rgb, glow * vfx.p9.w * 0.006 * vfx.embers_color.a);
+        art += ink(vfx.diamonds_color.rgb, gem * step(0.72, r.x) * vfx.p10.x * 0.004 * vfx.diamonds_color.a);
+    }
+    if (vfx.p9.y > 0.01 || vfx.p9.z > 0.01) {
+        let wind = min(vfx.p9.z * 0.01, 2.0);
+        let g = (p - vec2<f32>(sin(t) * 6.0 + wind * 39.0 * t, (16.0 + wind * 21.0) * t)) / 17.0;
+        let r = hash22(floor(g));
+        let q = fract(g) - 0.15 - 0.7 * r;
+        let flake = 1.0 - smoothstep(0.015, 0.048 + 0.05 * r.x, length(q));
+        art += ink(vec3<f32>(0.85, 0.93, 1.0), flake * min(0.75, (vfx.p9.y + vfx.p9.z) * 0.004));
+    }
+    if (vfx.p10.y > 0.0 || vfx.p10.z >= 0.0) {
+        let age = max(0.0, vfx.p10.z);
+        let burst = select(0.0, 1.0 - smoothstep(1.0, 4.5, age), vfx.p10.z >= 0.0);
+        let zoom = select(1.0, 0.15 + age * 0.72, burst > 0.0);
+        let g = (p - vec2<f32>(176.0, 99.0) - vec2<f32>(sin(t * 2.0) * 8.0, 42.0 * t)) / 23.0;
+        let b = (p - vec2<f32>(176.0, 120.0 - age * 80.0 + age * age * 33.0)) / (23.0 * zoom);
+        for (var i = 0; i < 2; i++) {
+            let cell = select(g, b, i == 1);
+            let r = hash22(floor(cell));
+            let q = fract(cell) - 0.2 - r * 0.6;
+            let axis = vec2<f32>(cos(t * 4.0 + r.x * 6.28), sin(t * 4.0 + r.x * 6.28));
+            let d = max(abs(dot(q, axis)) * 0.5, abs(dot(q, vec2<f32>(axis.y, -axis.x))));
+            let col = 0.65 + 0.35 * cos(vec3<f32>(0.0, 2.1, 4.2) + r.y * 6.28);
+            let power = select(vfx.p10.y * 0.46, burst * (1.0 - smoothstep(3.0, 5.0, length(b))), i == 1);
+            art += ink(col, power * (1.0 - smoothstep(0.04, 0.075, d)));
+        }
+    }
+    if (vfx.p11.x > 0.01) {
+        let q = fract((p - vfx.backdrop_fx.yz * t * 0.3) / vec2<f32>(54.0, 36.0)) - 0.5;
+        let lid = abs(q.y) + 1.8 * q.x * q.x;
+        let eye = (1.0 - smoothstep(0.10, 0.13, lid)) * smoothstep(0.04, 0.065, length(q));
+        art += ink(vfx.eyes_color.rgb, eye * 0.003 * vfx.p11.x * vfx.eyes_color.a);
+    }
+    if (vfx.p11.z > 0.5) {
+        // Count the eight beats in Still Shining using 3x5 digit masks.
+        let digits = array<u32, 8>(11415u, 29671u, 29647u, 23497u, 31183u, 31215u, 29257u, 31727u);
+        let q = vec2<f32>(fract(uv.x * 4.0) * 88.0 - 41.0, p.y - 38.0 + fract(beat) * 8.0) * 0.5;
+        if (all(q >= vec2<f32>(0.0)) && all(q < vec2<f32>(3.0, 5.0))) {
+            let bit = 14u - u32(q.y) * 3u - u32(q.x);
+            let on = (digits[u32(beat) % 8u] >> bit) & 1u;
+            art += ink(vec3<f32>(0.93, 0.84, 1.0), f32(on) * (1.0 - fract(beat)) * 0.52);
+        }
+    }
+    return min(art, vec4<f32>(1.0));
+}
+
 @fragment
 fn fs_vfx_post(in: QuadOut) -> @location(0) vec4<f32> {
     let t = vfx.time_and_beat.x;
@@ -602,6 +676,11 @@ fn fs_vfx_post(in: QuadOut) -> @location(0) vec4<f32> {
         out_a = max(out_a, abs(rnd) * amp * 0.65);
     }
 
+    if (vfx.backdrop_fx.w > 0.5) {
+        let deco = chart_art(uv, t, beat);
+        rgb += deco.rgb * (1.0 - out_a);
+        out_a += deco.a * (1.0 - out_a);
+    }
     out_a = clamp(out_a, 0.0, 1.0);
 
     // InvertColors (invert premultiplied RGB within out_a so empty transparent areas stay transparent)
