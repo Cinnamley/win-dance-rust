@@ -462,7 +462,7 @@ fn chart_loads_all_vfx_and_nested_tags() {
 #[test]
 fn shining_layers_keep_timing_and_remove_shadow_duplicates() {
     let path = std::path::Path::new("maps/still-shining/chart.json");
-    let (mut c,_) = map::load(path).unwrap();
+    let (mut c,_) = map::load(path,true).unwrap();
     assert!(c.jizura_lyrics && c.deco_layer);
     assert_eq!(assets::deco_images(path, &mut c).len(), 11);
     assert_eq!(c.decorations.len(), 13);
@@ -488,4 +488,21 @@ fn shining_layers_keep_timing_and_remove_shadow_duplicates() {
         shown |= game.decorations.iter().any(|d| d.visible);
     }
     assert!(shown);
+}
+
+#[test]
+fn map_art_is_opt_in_and_does_not_change_lyrics() {
+    let path = std::path::Path::new("maps/still-shining/chart.json");
+    let (mut c,_) = map::load(path,false).unwrap();
+    assert!(c.deco_layer && c.jizura_lyrics);
+    assert!(c.decorations.is_empty());
+    assert!(assets::deco_images(path, &mut c).is_empty());
+    assert!(!c.events.iter().any(|e| matches!(&e.kind,
+        chart::EventKind::MoveDecoration(_) | chart::EventKind::SetVisible { .. })));
+    let mut game = GameEngine::new(c,1920.,1080.);
+    game.update(27.01);
+    assert!(game.room_texts(3).any(|t| t.visible_lines().join("") == "Glitter"));
+    let mut lib = assets::AssetLibrary::scan(None,false);
+    assert!(lib.is_empty());
+    assert!(lib.pick_different(Some("missing.png"), None).is_none());
 }

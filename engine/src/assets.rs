@@ -134,6 +134,8 @@ impl AssetLibrary {
             }) {
                 return Some(&self.entries[idx]);
             }
+            // Never replace a disabled or missing map asset with a personal photo.
+            return None;
         }
         if let Some(rx) = &self.stream {
             match rx.try_recv() {

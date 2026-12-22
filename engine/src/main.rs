@@ -1279,7 +1279,8 @@ fn run() -> Result<(), String> {
         map::resolve(&args[1..])?
     };
 
-    let (mut chart, music) = map::load(&path)?;
+    let map_assets = args.iter().any(|a| a == "--map-assets");
+    let (mut chart, music) = map::load(&path, map_assets)?;
     let images = assets::deco_images(&path, &mut chart);
     println!("deco_images={} sprites={}", images.len(), chart.decorations.len());
     println!("{} | {} BPM | {} beats/bar | {}", chart.title, chart.bpm, chart.beats_per_bar, path.display());
@@ -1302,7 +1303,8 @@ fn run() -> Result<(), String> {
         let h = GetSystemMetrics(SM_CYSCREEN).max(480) as f64;
         (w, h)
     };
-    let asset_lib = assets::AssetLibrary::scan(path.parent(), enable_random_image);
+    let map_dir = if map_assets { path.parent() } else { None };
+    let asset_lib = assets::AssetLibrary::scan(map_dir, enable_random_image);
     if enable_random_image {
         println!("Found {} image candidate(s) for RandomImage", asset_lib.len());
     }
