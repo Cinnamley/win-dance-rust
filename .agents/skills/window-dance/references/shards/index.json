@@ -1,6 +1,6 @@
 {
-  "source": "maps/still-shining/chart.json",
-  "sha256": "b848c2199a111eeb181e2c5f4a664afae519289f34964e3a8eae31c769aafd48",
+  "source": "assets/still-shining/chart.json",
+  "sha256": "a0339e22dbcdf81003be47139a7ba36a9e4b7b8fa12326bbd75ac73db5af8f28",
   "bpm": 180,
   "meter": 8,
   "clips": [
@@ -41,16 +41,16 @@
       ],
       "fromSec": 89.666667,
       "toSec": 96.0,
-      "count": 125,
+      "count": 157,
       "types": {
         "CustomFlash": 14,
         "SetWindowContent": 10,
         "NewWindowDance": 32,
-        "SetVFXPreset": 26,
-        "WindowResize": 18,
+        "SetVFXPreset": 36,
+        "WindowResize": 36,
         "HideWindow": 19,
         "ReorderWindows": 1,
-        "InvertColors": 5
+        "InvertColors": 9
       }
     },
     {
@@ -65,13 +65,15 @@
       ],
       "fromSec": 101.333333,
       "toSec": 105.666667,
-      "count": 112,
+      "count": 126,
       "types": {
         "CustomFlash": 6,
         "NewWindowDance": 47,
         "HideWindow": 12,
         "WindowResize": 28,
         "SetWindowContent": 17,
+        "SetVFXPreset": 10,
+        "InvertColors": 4,
         "ReorderWindows": 2
       }
     },
@@ -158,15 +160,15 @@
       ],
       "fromSec": 208.666667,
       "toSec": 225.0,
-      "count": 193,
+      "count": 341,
       "types": {
-        "SetVFXPreset": 11,
+        "WindowResize": 78,
+        "SetVFXPreset": 71,
         "NewWindowDance": 115,
-        "WindowResize": 14,
         "CustomFlash": 29,
         "SetWindowContent": 8,
         "HideWindow": 5,
-        "InvertColors": 7,
+        "InvertColors": 31,
         "FlipScreen": 4
       }
     },

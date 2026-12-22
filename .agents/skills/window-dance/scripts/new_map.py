@@ -81,6 +81,10 @@ def create(args):
     out = args.maps / args.name
     out.mkdir(parents=True, exist_ok=False)
     shutil.copyfile(args.audio, out / "song.ogg")
+    if args.art != "none":
+        from deco import attach
+        attach(chart, out/"deco", "Grid", "intro-grid", args.art, 0,
+               min(args.meter*2, beats-1), 3, "87D8CE")
     (out / "chart.json").write_text(json.dumps(chart, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
     print(f"{out} | {seconds:.2f}s | {beats} beats | {len(events)} source events")
 
@@ -93,6 +97,8 @@ if __name__ == "__main__":
     parser.add_argument("--meter", type=int, default=4)
     parser.add_argument("--offset-ms", type=int, default=0)
     parser.add_argument("--title")
+    parser.add_argument("--art", choices=["generate","reference","none"], default="generate",
+                        help="Create a dot grid, reuse the sample grid, or skip decoration")
     parser.add_argument("--maps", type=Path, default=Path("maps"))
     try:
         create(parser.parse_args())

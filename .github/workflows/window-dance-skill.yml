@@ -1,0 +1,39 @@
+name: Test and package Window Dance skill
+on:
+  push:
+    branches: [skills/window-dance-alpha6]
+    paths: ['.agents/skills/window-dance/**', '.github/workflows/window-dance-skill.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify reference and exercise standalone scripts
+        run: |
+          set -eu
+          skill=.agents/skills/window-dance
+          diff -qr maps/still-shining "$skill/assets/still-shining"
+          python3 -B "$skill/scripts/extract_shards.py"
+          git diff --exit-code -- "$skill"
+          mkdir package
+          cp -r "$skill" package/window-dance
+          cd package
+          python3 -B window-dance/scripts/study.py --bars 71 71 --art
+          for mode in generate reference none; do
+            python3 -B window-dance/scripts/new_map.py "$mode" window-dance/assets/still-shining/shining.ogg --bpm 180 --meter 8 --art "$mode"
+          done
+          cmp maps/reference/deco/intro-grid.png window-dance/assets/still-shining/squaretile.png
+          test -s maps/generate/deco/intro-grid.png
+          test ! -e maps/none/deco
+          python3 -B window-dance/scripts/phrase.py window-dance/references/cues.json draft.json
+          python3 -B window-dance/scripts/deco.py draft.json wave.json Ribbon wave --source reference --start 0 --length 8
+          python3 -B window-dance/scripts/deco.py wave.json chart.json Spark hit --start 8 --length 1 --room 1
+          python3 -B window-dance/scripts/study.py --map . --bars 1 4 --art
+      - uses: actions/upload-artifact@v4
+        with:
+          name: window-dance
+          path: package/window-dance/
+          if-no-files-found: error

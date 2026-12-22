@@ -40,4 +40,4 @@ Nếu giữ nền riêng ở khung 0, ánh xạ vai trò khung 0 trong cụm 06 
 
 Mở [index.json](shards/index.json). Trong từng tệp, cues là danh sách thực thi đã bung tag, chỉ giữ chuyển động, nội dung cửa sổ, xếp lớp, camera và FX được liệt kê trong script. db tính bằng phách từ đầu đoạn, sec là giây tuyệt đối. event giữ tham số nguồn. sourceIndex là chỉ số từ 0 trong events gốc, via là chuỗi chỉ số TagAction. trackIndices trỏ vào cues, global chứa lệnh chung. calls để truy nguyên, không chạy lại cùng cues. lastCommandsOnly chỉ là lệnh gần nhất mỗi loại, không phải trạng thái tween hoàn chỉnh. Phát map gốc từ đầu để phục hồi trạng thái.
 
-Dùng scripts/extract_shards.py để trích lại từ repo. Khi chuyển cảnh phức tạp, viết event trực tiếp trong chart hoặc script dựng bài. Mẫu phrase.py chỉ hỗ trợ một phần lệnh và không tái tạo camera hay neo mép.
+Dùng scripts/extract_shards.py để trích lại từ assets/still-shining trong skill. Khi chuyển cảnh phức tạp, viết event trực tiếp trong chart hoặc script dựng bài. Mẫu phrase.py chỉ hỗ trợ một phần lệnh và không tái tạo camera hay neo mép.

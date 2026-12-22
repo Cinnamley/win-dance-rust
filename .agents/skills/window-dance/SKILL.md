@@ -1,11 +1,24 @@
 ---
 name: window-dance
-description: Dựng và kiểm tra map Window Dance Rust cho một bản thu mới. Dùng khi cần chuyển động kiểu Still Shining, bay xuyên mép, đổi cạnh ngoài màn hình, timeline độc lập, đổi kích thước từng khung, tách và ghép từng nhóm, căn nhịp trống, căn lời từng từ, chỉnh BPM, offset hoặc hiệu ứng fullscreen.
+description: Dựng và kiểm tra map Window Dance Rust cho một bản thu mới. Dùng khi cần chuyển động kiểu Still Shining, bay xuyên mép, đổi cạnh ngoài màn hình, timeline độc lập, đổi kích thước từng khung, tách và ghép từng nhóm, căn nhịp trống, căn lời từng từ, chỉnh BPM, offset hoặc hiệu ứng fullscreen. Dùng cả khi chọn, tạo PNG, gắn assetClass, đổi màu và đồng bộ deco theo nhạc.
 ---
 
 # Window Dance · Biên đạo độc lập cho từng cửa sổ
 
-Làm từ gốc repo chứa `engine/src` và `maps`. Đọc [định dạng map](references/map.md) trước khi viết sự kiện. Tạo thư mục mới cho bài mới, giữ nguyên bản thu, map gốc, engine và `maps/default.txt` trừ khi Cin yêu cầu sửa. Chỉ biên đạo cửa sổ của trình phát.
+## Bắt đầu bằng một cảnh thật
+
+Khi tạo map, mở [chart Still Shining](assets/still-shining/chart.json) và nghe đoạn tương ứng trong [shining.ogg](assets/still-shining/shining.ogg) nếu môi trường phát được. Map đi kèm đủ nhạc, icon và 11 PNG. Có thể mở đường dẫn chart bằng player hoặc sao chép cả thư mục sang một thư mục map trống. Không sửa bản mẫu.
+
+1. Chạy hai lệnh dưới để xem cách nền xuất hiện và cách tách cụm. Đối chiếu với [bài tập asset](references/assets.md) và [định dạng map](references/map.md). Khi làm việc ngoài repo, đặt `$wd` bằng đường dẫn thư mục chứa SKILL.md.
+2. Chọn ít nhất một cảnh phù hợp với âm nhạc đích. Ghi rõ dấu hiệu âm thanh, khung nào chuyển động, ảnh thuộc room nào, lúc vào và lúc ra. Lấy nguyên tắc phối hợp từ mẫu rồi đo mốc cho bài mới.
+3. Khi dựng map mới, chủ động dùng ảnh mẫu phù hợp, PNG của người dùng hoặc tạo họa tiết riêng. Dùng `scripts/new_map.py --art generate` để có lưới ngay trong bản nháp, `--art reference` để dùng ảnh mẫu, hoặc `scripts/deco.py` để thêm từng lớp vào chart của phrase.py. Thay lưới mở đầu theo bài. Nếu người dùng muốn map chỉ có cửa sổ, chọn `--art none`.
+4. Giao thư mục map chạy độc lập có OGG, chart và PNG thực sự được gọi. Kiểm tra trên player nếu có. Giữ nguyên map khác, engine, bản thu và maps/default.txt trừ khi có yêu cầu sửa. Chỉ biên đạo cửa sổ của trình phát.
+
+```powershell
+$wd = ".agents/skills/window-dance"
+python -B "$wd/scripts/study.py" --bars 2 3 --art
+python -B "$wd/scripts/study.py" --bars 34 36
+```
 
 ## Khi Cin yêu cầu tách hình và ghép mảnh
 
@@ -13,7 +26,7 @@ Làm từ gốc repo chứa `engine/src` và `maps`. Đọc [định dạng map]
 
 ## Đọc chuyển động trong Still Shining
 
-Mở `maps/still-shining/chart.json`. Bản mẫu chạy 180 BPM, 8 phách mỗi ô, offset 0. Ký hiệu 35.1¾ bên dưới nghĩa là ô 35, phách 1,75. Các mốc là thời điểm bắt đầu lệnh.
+Mở `assets/still-shining/chart.json` trong skill. Bản mẫu chạy 180 BPM, 8 phách mỗi ô, offset 0. Ký hiệu 35.1¾ bên dưới nghĩa là ô 35, phách 1,75. Các mốc là thời điểm bắt đầu lệnh.
 
 | Ô và phách | Cách các khung phối hợp |
 |---|---|
@@ -23,7 +36,7 @@ Mở `maps/still-shining/chart.json`. Bản mẫu chạy 180 BPM, 8 phách mỗi
 | 36.1 → 36.3¼ | Vào Ellipse lệch pha quanh [50,50]. |
 | 36.7 → 36.8 | Cả bốn cùng Move về giữa trong một phách. Điểm nhấn là lúc chạm nhau ở phách 8. |
 
-Ở 180 BPM, ¾ phách bằng 250 ms. Chỉ dùng lại nhịp lệch này khi nghe thấy nhóm nhấn tương ứng. Đối chiếu thêm đoạn đổi vai ở ô 19 và cách dựng lời trong `maps/all-the-time/rebuild.py`. Phân tích riêng các lớp Move, Resize, HideWindow, ReorderWindows, chữ và FX, kể cả sự kiện được gọi qua tag. Ghi lại khung nào dẫn, khung nào đáp, lúc bung, lúc dừng và lúc nhập.
+Ở 180 BPM, ¾ phách bằng 250 ms. Chỉ dùng lại nhịp lệch này khi nghe thấy nhóm nhấn tương ứng. Đối chiếu thêm đoạn đổi vai ở ô 19 và cách dựng lời trong `maps/all-the-time/rebuild.py` nếu có repo. Phân tích riêng các lớp Move, Resize, HideWindow, ReorderWindows, chữ và FX, kể cả sự kiện được gọi qua tag. Ghi lại khung nào dẫn, khung nào đáp, lúc bung, lúc dừng và lúc nhập.
 
 ## Lập mốc theo bản thu đích
 
@@ -54,7 +67,7 @@ Mở `maps/still-shining/chart.json`. Bản mẫu chạy 180 BPM, 8 phách mỗi
 - Dựng riêng đường biến thiên chiều rộng và chiều cao. Dùng WindowResize kéo ngang khi giọng ngân, thu dọc khi ngắt, mở từ mép khi khung đáp xuất hiện. Ví dụ [0.84,null] chỉ đổi rộng, [null,0.52] chỉ đổi cao. Có thể bắt đầu Resize giữa một Move dài. Giữ size khi cần đọc lời. Tránh một size chung suốt bài hoặc cả nhóm phồng lên cùng một nhịp liên tục.
 - Kiểm tra kích thước thực sau giới hạn của trình phát. Khung có viền tối thiểu 170 × 54 px trong display_rect, nên scale khác nhau vẫn có thể ra cùng kích thước. Dùng kích thước thật để tính lúc khung cắt qua mép.
 - Kiểm tra từng y sau khi bung tag. Nếu các khung thường xuyên cùng vào, cùng đổi hướng, cùng về giữa hoặc cùng đổi size, đối chiếu lại với các lớp âm thanh và sửa những lần đồng bộ thiếu chủ đích. So sánh trạng thái trước, trong và sau điểm ghép. Đếm trigger không chứng minh được chuyển động độc lập.
-- Bật `primaryBackdrop`. Chọn `smoothMoves:false` nếu cú bật cần giữ OutBack hoặc OutElastic. Khung 0 cố định toàn màn hình trong suốt, gán room 3 ngay từ đầu. Chỉ room 3 nhận nền, camera, flash và filter. Không resize khung 0 hoặc gán room 3 cho khung nhỏ. Giữ thanh tiêu đề thật trên khung nhảy. Chừa riêng một lớp lời không viền. Không sao chép nguyên routing của Still Shining.
+- Bật `primaryBackdrop`. Chọn `smoothMoves:false` nếu cú bật cần giữ OutBack hoặc OutElastic. Khung 0 cố định toàn màn hình trong suốt, gán room 3 ngay từ đầu. Dành room 3 cho nền fullscreen, camera nền, flash và filter nền. Vật thể cục bộ dùng room của khung đích. Không resize khung 0 hoặc gán room 3 cho khung nhỏ. Giữ thanh tiêu đề thật trên khung nhảy. Chừa riêng một lớp lời không viền. Không sao chép nguyên routing của Still Shining.
 - Dùng `tag` thường cho định nghĩa cục bộ và `Tag` hoa khi chạy TagAction. Chỉ tái dùng cụm chuyển động khi nhạc có câu tương ứng. Dọn hiệu ứng sau mỗi câu, tránh nháy toàn màn hình liên tục.
 
 ## Căn từng từ và ghép với nhảy
@@ -83,6 +96,6 @@ Get-Content .\bin\standalone-test.txt
 
 Confirm the intended title, BPM, meter, matching event totals and no unresolved tags on a new map. Check the final cue against the actual audio length. A timeline test does not prove visual quality or sync.
 
-Audit room routing inside tags too. Verify every effect targets only room 3, no smaller window ever displays room 3 and no resize disables the backdrop. Check captions for spoilers and paths for discontinuities. Sample the intro, busiest transition, vocals and outro in separate render checks. Report errors and observed FPS, and distinguish hidden tests from watching playback with sound.
+Audit room routing inside tags too. Verify fullscreen effects target room 3 in the starter layout, no smaller window ever displays room 3 and no resize disables the backdrop. Check captions for spoilers and paths for discontinuities. Sample the intro, busiest transition, vocals and outro in separate render checks. Report errors and observed FPS, and distinguish hidden tests from watching playback with sound.
 
 For an isolated render check, run `--smoke --map my-song` with process environment `SS_HIDDEN_TEST=1` and `SS_REALTIME_TEST=1`. Optionally set `SS_SMOKE_START_BAR` to sample a later bar. This shifts the simulation only. Run sequentially because reports share a filename. Report tested sections and remaining limitations. For normal playback use `.\bin\WindowDance.exe --map my-song`. Escape exits, Space toggles pause, M toggles mute.

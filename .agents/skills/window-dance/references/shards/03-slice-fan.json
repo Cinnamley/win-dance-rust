@@ -1,4 +1,4 @@
-{"name":"03-slice-fan","start":[39,1],"stopExclusive":[40,6],"fromSec":101.333333,"toSec":105.666667,"count":112,"types":{"CustomFlash":6,"NewWindowDance":47,"HideWindow":12,"WindowResize":28,"SetWindowContent":17,"ReorderWindows":2},"trackIndices":{"global":[0,44,50,56,63,71,74,75],"1":[1,10,11,12,17,18,19,28,29,30,31,35,36,37,42,55,58,65,66,73,76,77,78,104,109,110,111],"4":[2,6,13,14,15,16,38,43,45,46,47,48,51,52,53,54,57,59,60,61,64,67,68,69,72,79,83,84,97,101,105],"5":[3,7,20,21,22,23,40,70,80,85,88,89,90,100,102,106],"6":[4,8,24,25,26,27,39,49,81,86,92,93,94,99,103,108],"7":[5,9,32,33,34,41,62,82,87,91,95,96,98,107]},"lastCommandsOnly":[
+{"name":"03-slice-fan","start":[39,1],"stopExclusive":[40,6],"fromSec":101.333333,"toSec":105.666667,"count":126,"types":{"CustomFlash":6,"NewWindowDance":47,"HideWindow":12,"WindowResize":28,"SetWindowContent":17,"SetVFXPreset":10,"InvertColors":4,"ReorderWindows":2},"trackIndices":{"global":[0,17,18,19,20,21,22,23,24,25,33,34,35,36,37,58,64,70,77,85,88,89],"1":[1,10,11,12,26,27,28,42,43,44,45,49,50,51,56,69,72,79,80,87,90,91,92,118,123,124,125],"4":[2,6,13,14,15,16,52,57,59,60,61,62,65,66,67,68,71,73,74,75,78,81,82,83,86,93,97,98,111,115,119],"5":[3,7,29,30,31,32,54,84,94,99,102,103,104,114,116,120],"6":[4,8,38,39,40,41,53,63,95,100,106,107,108,113,117,122],"7":[5,9,46,47,48,55,76,96,101,105,109,110,112,121]},"lastCommandsOnly":[
 {"db":-6,"sec":99.333333,"sourceIndex":868,"via":[],"event":{"y":2,"type":"SetWindowContent","contentMode":"Room","roomIndex":3,"position":[75,50],"duration":1,"ease":"Linear"}},
 {"db":-292,"sec":4.0,"sourceIndex":94,"via":[],"event":{"y":0,"type":"HideWindow","show":true}},
 {"db":-292,"sec":4.0,"sourceIndex":89,"via":[],"event":{"y":0,"type":"WindowResize","tab":"Windows","text":"()=>windowSize(275, 275, 0)","color":"F2E644","show":false,"scale":[2.75,2.75]}},
@@ -34,6 +34,7 @@
 {"db":-3,"sec":100.333333,"sourceIndex":884,"via":[],"event":{"y":2,"type":"NewWindowDance","tab":"Windows","preset":"Wrap","samePresetBehavior":"Keep","position":[50,-70],"amplitude":10,"easingDuration":2,"ease":"OutExpo"}}],"calls":[
 {"db":0,"sourceIndex":896,"tag":"1.5flash"},
 {"db":8,"sourceIndex":966,"tag":"1.5flash"},
+{"db":11.5,"sourceIndex":782,"tag":"textshowfx_noW"},
 {"db":11.5,"sourceIndex":997,"tag":"shining"}],"cues":[
 {"db":0,"sec":101.333333,"sourceIndex":70,"via":[857],"event":{"y":3,"type":"CustomFlash","rooms":[1],"startColor":"127604","startOpacity":60,"endColor":"127604","endOpacity":15,"background":false,"duration":2,"ease":"OutSine"}},
 {"db":0,"sec":101.333333,"sourceIndex":897,"via":[],"event":{"y":1,"type":"NewWindowDance","tab":"Windows","preset":"ShakePer","samePresetBehavior":"Reset","position":[50,50],"amplitudeVector":[1,1],"frequency":32,"period":0,"subEase":"Linear","easingDuration":1,"ease":"OutElastic"}},
@@ -52,6 +53,15 @@
 {"db":0.75,"sec":101.583333,"sourceIndex":910,"via":[],"event":{"y":4,"type":"SetWindowContent","contentMode":"OnTop","position":[70,50],"zoom":100,"duration":0,"ease":"Linear"}},
 {"db":0.75,"sec":101.583333,"sourceIndex":911,"via":[],"event":{"y":4,"type":"NewWindowDance","tab":"Windows","preset":"Move","position":[72,50],"reference":"Center","easingDuration":0.75,"ease":"OutBack"}},
 {"db":0.75,"sec":101.583333,"sourceIndex":912,"via":[],"event":{"y":4,"type":"HideWindow","show":true}},
+{"db":0.875,"sec":101.625,"sourceIndex":20,"via":[877,806],"event":{"y":5,"type":"SetVFXPreset","rooms":[3],"preset":"Mosaic","enable":true,"intensity":200,"duration":0,"ease":"Linear"}},
+{"db":0.875,"sec":101.625,"sourceIndex":21,"via":[877,806],"event":{"y":6,"type":"SetVFXPreset","rooms":[3],"preset":"Aberration","enable":true,"intensity":300,"duration":0,"ease":"Linear"}},
+{"db":0.875,"sec":101.625,"sourceIndex":22,"via":[877,806],"event":{"y":8,"type":"SetVFXPreset","rooms":[3],"preset":"VHS","enable":true}},
+{"db":0.875,"sec":101.625,"sourceIndex":24,"via":[877,806],"event":{"y":7,"type":"InvertColors","rooms":[3],"enable":true}},
+{"db":1.125,"sec":101.708333,"sourceIndex":29,"via":[877,806],"event":{"y":5,"type":"SetVFXPreset","rooms":[3],"preset":"Mosaic","enable":true,"intensity":100,"duration":0,"ease":"Linear"}},
+{"db":1.125,"sec":101.708333,"sourceIndex":31,"via":[877,806],"event":{"y":7,"type":"InvertColors","rooms":[3],"enable":false}},
+{"db":1.25,"sec":101.75,"sourceIndex":33,"via":[877,806],"event":{"y":6,"type":"SetVFXPreset","rooms":[3],"preset":"Aberration","enable":true,"intensity":70,"duration":0,"ease":"Linear"}},
+{"db":1.375,"sec":101.791667,"sourceIndex":35,"via":[877,806],"event":{"y":5,"type":"SetVFXPreset","rooms":[3],"preset":"Mosaic","enable":true,"intensity":50,"duration":0,"ease":"Linear"}},
+{"db":1.5,"sec":101.833333,"sourceIndex":37,"via":[877,806],"event":{"y":8,"type":"SetVFXPreset","rooms":[3],"preset":"VHS","enable":false}},
 {"db":1.5,"sec":101.833333,"sourceIndex":913,"via":[],"event":{"y":1,"type":"SetWindowContent","contentMode":"OnTop","position":[50,50],"duration":0,"ease":"Linear"}},
 {"db":1.5,"sec":101.833333,"sourceIndex":914,"via":[],"event":{"y":1,"type":"WindowResize","tab":"Windows","scale":[0.6,1],"zoomMode":"None","pivotMode":"AnchorEdge","anchorType":"RightEdge","duration":0,"ease":"Linear"}},
 {"db":1.5,"sec":101.833333,"sourceIndex":915,"via":[],"event":{"y":1,"type":"NewWindowDance","tab":"Windows","preset":"Move","position":[60,50],"reference":"Center","easingDuration":0.75,"ease":"OutBack"}},
@@ -59,6 +69,11 @@
 {"db":1.5,"sec":101.833333,"sourceIndex":917,"via":[],"event":{"y":5,"type":"SetWindowContent","contentMode":"OnTop","position":[30,50],"zoom":100,"duration":0,"ease":"Linear"}},
 {"db":1.5,"sec":101.833333,"sourceIndex":918,"via":[],"event":{"y":5,"type":"WindowResize","tab":"Windows","scale":[0.2,1],"zoomMode":"None","pivotMode":"AnchorEdge","anchorType":"LeftEdge","duration":0,"ease":"Linear"}},
 {"db":1.5,"sec":101.833333,"sourceIndex":919,"via":[],"event":{"y":5,"type":"NewWindowDance","tab":"Windows","preset":"Move","position":[28,50],"reference":"Center","easingDuration":0.75,"ease":"OutBack"}},
+{"db":1.75,"sec":101.916667,"sourceIndex":39,"via":[877,806],"event":{"y":5,"type":"SetVFXPreset","rooms":[3],"preset":"Mosaic","enable":false}},
+{"db":1.75,"sec":101.916667,"sourceIndex":41,"via":[877,806],"event":{"y":7,"type":"InvertColors","rooms":[3],"enable":true}},
+{"db":1.875,"sec":101.958333,"sourceIndex":43,"via":[877,806],"event":{"y":6,"type":"SetVFXPreset","rooms":[3],"preset":"Aberration","enable":true,"intensity":30,"duration":0,"ease":"Linear"}},
+{"db":1.875,"sec":101.958333,"sourceIndex":45,"via":[877,806],"event":{"y":7,"type":"InvertColors","rooms":[3],"enable":false}},
+{"db":2.125,"sec":102.041667,"sourceIndex":50,"via":[877,806],"event":{"y":6,"type":"SetVFXPreset","rooms":[3],"preset":"Aberration","enable":true,"intensity":10,"duration":0,"ease":"Linear"}},
 {"db":2.25,"sec":102.083333,"sourceIndex":920,"via":[],"event":{"y":6,"type":"WindowResize","tab":"Windows","scale":[0.2,1],"zoomMode":"None","pivotMode":"AnchorEdge","anchorType":"LeftEdge","duration":0,"ease":"Linear"}},
 {"db":2.25,"sec":102.083333,"sourceIndex":921,"via":[],"event":{"y":6,"type":"SetWindowContent","contentMode":"OnTop","position":[60,50],"zoom":100,"duration":0,"ease":"Linear"}},
 {"db":2.25,"sec":102.083333,"sourceIndex":922,"via":[],"event":{"y":6,"type":"HideWindow","show":true,"transparent":true}},

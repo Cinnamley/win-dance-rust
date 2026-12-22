@@ -1,4 +1,4 @@
 interface:
   display_name: "Window Dance"
-  short_description: "Dựng chuyển động, kích thước và nhịp riêng từng cửa sổ"
-  default_prompt: "Dùng $window-dance đọc Still Shining và dựng từng cửa sổ theo lớp nhạc riêng. Đọc trích đoạn 04 và 06 khi ghép mảnh nội dung. Dùng cả ngoài màn hình, cho khung bay xuyên mép và tái xuất từ cạnh khác theo nhạc. Cho phép chuyển động chồng câu, đổi rộng và cao độc lập, ghép từng nhóm, căn từng từ và kiểm tra kích thước thật."
+  short_description: "Học từ Still Shining và tạo map có ảnh theo nhạc"
+  default_prompt: "Dùng $window-dance mở map Still Shining đi kèm, phân tích một cảnh, rồi dựng map theo bản thu mới. Dùng lại hoặc sáng tạo PNG, gắn class, màu và mốc hiện ẩn. Kiểm tra ghép mảnh, nhịp, kích thước và các tệp cần để phát."

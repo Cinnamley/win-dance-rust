@@ -4,8 +4,8 @@ from pathlib import Path
 from collections import defaultdict, Counter
 from hashlib import sha256
 
-root = Path(__file__).resolve().parents[4]
-src = root / 'maps/still-shining/chart.json'
+from study import SAMPLE, timeline
+src = SAMPLE / "chart.json"
 out = Path(__file__).resolve().parents[1] / 'references/shards'
 out.mkdir(exist_ok=True)
 raw = src.read_bytes()
@@ -20,30 +20,8 @@ def clock(b):
     return round(chart.get('offsetMs',0)/1000 + b*60/bpm, 6)
 windows = {'NewWindowDance','WindowResize','HideWindow','SetWindowContent','ReorderWindows'}
 fx = {'CustomFlash','SetVFXPreset','MoveCamera','InvertColors','FlipScreen'}
-tags = defaultdict(list)
-for i,e in enumerate(events):
-    if e.get('tag'):
-        tags[e['tag']].append(i)
-stream=[]
-calls=[]
-def expand(i,base=0,chain=()):
-    if len(chain)>12 or len(stream)>200000:
-        raise ValueError('Tag limit')
-    e=events[i]
-    b=round(base+beat(e.get('bar',1),e.get('beat',1)),7)
-    if e['type']=='TagAction':
-        if e.get('Action')=='Run':
-            calls.append((b,i,e['Tag']))
-            if not tags[e['Tag']]:
-                raise ValueError(e['Tag'])
-            for child in tags[e['Tag']]:
-                expand(child,b,chain+(i,))
-    elif e['type'] in windows|fx:
-        stream.append((b,i,chain))
-for i,e in enumerate(events):
-    if not e.get('tag'):
-        expand(i)
-stream.sort(key=lambda r:r[0])
+stream, calls = timeline(chart)
+stream = [r for r in stream if events[r[1]]["type"] in windows | fx]
 clips=[
  ('01-cross-halves',(18,7),(21,5)),
  ('02-stagger-orbit',(34,6),(37,1)),
@@ -77,4 +55,4 @@ for name,start,stop in clips:
               calls=[dict(db=round(b-a,7),sourceIndex=i,tag=t) for b,i,t in sorted(calls) if a<=b<z],cues=cues)
     (out/(name+'.json')).write_text(json.dumps(data,ensure_ascii=False,separators=(',',':')).replace('{"db":','\n{"db":'),encoding='utf8')
     print(name,clock(a),clock(z),len(cues))
-(out/'index.json').write_text(json.dumps(dict(source='maps/still-shining/chart.json',sha256=sha256(raw).hexdigest(),bpm=bpm,meter=meter,clips=index),indent=2),encoding='utf8')
+(out/'index.json').write_text(json.dumps(dict(source='assets/still-shining/chart.json',sha256=sha256(raw).hexdigest(),bpm=bpm,meter=meter,clips=index),indent=2),encoding='utf8')
