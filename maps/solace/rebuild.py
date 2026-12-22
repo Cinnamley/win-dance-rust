@@ -186,4 +186,10 @@ E.sort(key=lambda e:(e['bar'],e['beat']))
 assert all(e.get('rooms')==[3] for e in E if e['type'] in ('CustomFlash','SetVFXPreset'))
 assert all(e['y']!=0 for e in E if e['type'] in ('NewWindowDance','WindowResize'))
 doc=dict(title='Solace',beatsPerBar=4,offsetMs=0,primaryBackdrop=True,smoothMoves=False,events=E)
-(root/'chart.json').write_text(json.dumps(doc,ensure_ascii=False,separators=(',',':')).replace('},{"bar"', '},\n{"bar"'),encoding='utf8')
+# Studio owns the timed Jizura cues. A motion rebuild must not discard them.
+chart = root / 'chart.json'
+if chart.exists():
+    previous = json.loads(chart.read_text(encoding='utf-8-sig'))
+    if 'techniques' in previous:
+        doc['techniques'] = previous['techniques']
+chart.write_text(json.dumps(doc,ensure_ascii=False,separators=(',',':')).replace('},{"bar"', '},\n{"bar"'),encoding='utf8')

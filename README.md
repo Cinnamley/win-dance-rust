@@ -15,7 +15,7 @@ if not exist chart.wdj copy /b chart.wdj.part00+chart.wdj.part01+chart.wdj.part0
 cd ..\..
 ```
 
-Khi đóng gói Solace, giữ `chart.wdj` cạnh `chart.json` và bỏ ba tệp `.part*`. Nếu xóa lớp Jizura, chuyển cả ba phần ra khỏi thư mục map để script không tạo lại lớp này.
+Khi đóng gói Solace, giữ `chart.wdj` cạnh `chart.json` và bỏ ba tệp `.part*`. Khi xóa hết cue Jizura, xóa cả `chart.wdj` cũ. Script bỏ qua bước ghép nếu chart không còn cue.
 
 Build Studio từ thư mục gốc bằng Rust và Python 3.
 

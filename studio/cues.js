@@ -2,7 +2,7 @@
 const groups={layout:'Bố cục',enter:'Đi vào',hold:'Đứng',exit:'Đi ra',decor:'Trang trí',treat:'Hiệu ứng văn bản',bg:'Nền',cam:'Camera',fx:'Hiệu ứng màn hình',trans:'Chuyển tiếp'};
 const catalog={}, plans=new Map(), renderer=new J.Renderer();
 renderer.noAMV=renderer.isTechPreview=renderer.noPost=true;
-let group='layout',editing=-1,lastDoc,previewStart=0,lastPaint=-100;
+let group='layout',editing=-1,lastDoc,lastList,previewFrame,previewStart=0,lastPaint=-100;
 for(const [g,label] of Object.entries(groups)){
  const ids=catalog[g]=J.order(g).filter(k=>J.registry(g)[k]&&!J.registry(g)[k].special);
  const b=document.createElement('button');b.dataset.group=g;b.textContent=label;
@@ -56,7 +56,7 @@ function previewLoop(now){
   try{renderTechnique($('preview'),spec(),((now-previewStart)%1800)/1800)}
   catch(e){$('note').textContent=e.message}
  }
- requestAnimationFrame(previewLoop)
+ previewFrame=requestAnimationFrame(previewLoop)
 }
 function browse(i=-1){
  audio.pause();editing=i;
@@ -66,27 +66,36 @@ function browse(i=-1){
  $('spanCue').value=a?+(a.d*rate).toFixed(4):4;
  $('roomCue').value=a?.room??1;$('palette').value=a?.style||'ocean';
  $('attach').textContent=a?'Lưu cue':'＋ Thêm vào timeline';
- $('findTech').value='';refresh(a?.k);$('lib').showModal();requestAnimationFrame(previewLoop)
+ $('findTech').value='';refresh(a?.k);$('lib').showModal();
+ cancelAnimationFrame(previewFrame);
+ previewFrame=requestAnimationFrame(previewLoop)
 }
 $('browse').onclick=()=>browse();$('closeLib').onclick=()=>$('lib').close();
 $('attach').onclick=()=>{
- const a=spec();
+ const a={...doc?.techniques?.[editing],...spec()};
  try{
   if(!doc)throw Error('Mở map trước khi thêm cue.');
-  if(!(a.d>0&&a.t>=0&&a.t+a.d<=lengthSec&&a.d*rate<=64))throw Error('Kiểm tra thời lượng và mốc cuối.');
+  const original=doc.techniques?.[editing];
+  if(original && +$('spanCue').value===+(original.d*rate).toFixed(4))a.d=original.d;
+  if(!(a.d>0&&a.t>=0&&a.t+a.d<=lengthSec+1e-6&&a.d*rate<=64+1e-6))throw Error('Kiểm tra thời lượng và mốc cuối.');
   if((doc.techniques||[]).some((b,i)=>i!==editing&&a.t<b.t+b.d-1e-6&&b.t<a.t+a.d-1e-6))throw Error('Mốc này đã có cue. Dời thời điểm hoặc rút ngắn cue.');
   renderTechnique($('preview'),a,.5);
-  commit(()=>{const v=doc.techniques??=[];if(editing>=0)v.splice(editing,1);v.push(a);v.sort((x,y)=>x.t-y.t)});
+  const next=[...(doc.techniques||[])];
+  if(editing>=0)next.splice(editing,1);
+  next.push(a);
+  next.sort((x,y)=>x.t-y.t);
+  validateCues(next);
+  if(!commit(()=>{doc.techniques=next}))throw Error($('toast').textContent);
   $('lib').close();seek(a.t);$('cueList').value=doc.techniques.indexOf(a);
  }catch(e){$('note').textContent=e.message}
 };
 $('cueList').onchange=()=>{const a=doc?.techniques?.[+$('cueList').value];if(a){audio.pause();seek(a.t)}};
 $('editCue').onclick=()=>{if($('cueList').selectedIndex>=0)browse(+$('cueList').value)};
-$('removeCue').onclick=()=>{if(doc?.techniques?.length)commit(()=>doc.techniques.splice(+$('cueList').value,1))};
+$('removeCue').onclick=()=>{if(doc?.techniques?.length && $('cueList').selectedIndex>=0)commit(()=>{doc.techniques=doc.techniques.filter((_,i)=>i!==+$('cueList').value)})};
 function paintCue(t){
  const list=doc.techniques||[],s=$('cueList');
- if(lastDoc!==doc||s.dataset.signature!==JSON.stringify(list)){
-  lastDoc=doc;s.dataset.signature=JSON.stringify(list);
+ if(lastDoc!==doc||lastList!==doc.techniques){
+  lastDoc=doc;lastList=doc.techniques;
   s.replaceChildren(...list.map((a,i)=>new Option(fmt(a.t)+' · '+groups[a.g]+' / '+a.k,i)));
   if(list.length)s.selectedIndex=0;
  }
@@ -95,19 +104,37 @@ function paintCue(t){
  else $('live').getContext('2d').clearRect(0,0,704,396)
 }
 const u32=(...v)=>new Uint8Array(new Uint32Array(v).buffer);
+// Quantize shared boundaries once. The Rust reader rejects a whole track
+// if even one frame overlaps its predecessor or has zero duration.
+function validateCues(list=[]){
+ if(!Array.isArray(list))throw Error('Danh sách cue không hợp lệ.');
+ let last=0,end=0,count=0;
+ return list.map((a,i)=>{
+  if(!a || !Object.hasOwn(catalog,a.g) || !catalog[a.g].includes(a.k) ||
+     !Number.isFinite(a.t) || a.t<0 || a.t<last-1e-6 ||
+     !Number.isFinite(a.d) || a.d<=0 || a.d>=300 ||
+     !Number.isInteger(a.room) || a.room<0 || a.room>3)
+   throw Error('Cue '+(i+1)+' không hợp lệ.');
+  last=a.t+a.d;
+  const start=Math.max(end,Math.round(a.t*1000)),n=Math.ceil(a.d*24);
+  end=Math.round(last*1000);
+  count+=n;
+  if(end>0xffffffff || end-start<n || count>32768)throw Error('Thời lượng ngoài giới hạn');
+  return {start,end,n}
+ })
+}
 async function bake(list,progress){
  const cv=document.createElement('canvas');cv.width=704;cv.height=396;
- const parts=[enc.encode('WDJ1')];let last=0,bytes=4,count=0;
- for(const a of list){
-  if(!(a.t>=last-1e-6&&a.d>0&&Number.isFinite(a.d)&&a.d<300&&Number.isInteger(a.room)&&a.room>=0&&a.room<=3))throw Error('Cue không hợp lệ');
-  last=a.t+a.d;
-  const n=Math.ceil(a.d*24);
-  if(n>Math.round(last*1000)-Math.round(a.t*1000)||count+n>32768)throw Error('Thời lượng ngoài giới hạn');
+ const parts=[enc.encode('WDJ1')], timing=validateCues(list);
+ let bytes=4,count=0;
+ for(const [index,a] of list.entries()){
+  const {start,end,n}=timing[index];
+  const boundary=i=>start+Math.round((end-start)*i/n);
   for(let i=0;i<n;i++){
    renderTechnique(cv,a,i/n);
    const jpg=await new Promise(resolve=>cv.toBlob(resolve,['bg','trans','decor'].includes(a.g)?'image/jpeg':'image/png',.88));
-   if(!jpg)throw Error('Không mã hóa được khung');
-   parts.push(u32(Math.round((a.t+a.d*i/n)*1000),Math.round((a.t+a.d*(i+1)/n)*1000),a.room,jpg.size),jpg);
+   if(!jpg || !jpg.size || jpg.size>2097152)throw Error('Không mã hóa được khung');
+   parts.push(u32(boundary(i),boundary(i+1),a.room,jpg.size),jpg);
    bytes+=16+jpg.size;if(bytes>268435456)throw Error('Vượt 256 MiB. Hãy rút ngắn cue.');
    if(++count%12===0)progress(count)
   }

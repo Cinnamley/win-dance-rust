@@ -28,6 +28,9 @@ pub extern "C" fn load() -> bool {
     let Ok(c) = DATA.with_borrow(|v| chart::load_chart(v)) else {
         return false;
     };
+    if !c.unknown_vfx.is_empty() || c.song_file.is_empty() {
+        return false;
+    }
     GAME.set(Some(GameEngine::new(map::prepare(c), 1920., 1080.)));
     true
 }

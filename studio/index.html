@@ -445,7 +445,7 @@
       new Uint8Array(wasm.memory.buffer, ptr, buf.length).set(buf);
       if (!wasm.load())
         throw Error(
-          "Chart không hợp lệ. Kiểm tra BPM, PlaySong và các sự kiện.",
+          "Chart không hợp lệ. Kiểm tra BPM, PlaySong, hiệu ứng và các sự kiện.",
         );
     }
     function keys() {
@@ -470,7 +470,7 @@
         );
     }
     function commit(edit) {
-      if (!doc) return;
+      if (!doc) return false;
       const old = JSON.stringify(doc);
       try {
         edit();
@@ -479,7 +479,7 @@
         doc = JSON.parse(old);
         load(doc);
         msg(e.message);
-        return;
+        return false;
       }
       historyStack.push(old);
       if (historyStack.length > 30) historyStack.shift();
@@ -487,6 +487,7 @@
       keys();
       draw();
       msg("Đã chỉnh bản nháp. Xuất map để giữ thay đổi.");
+      return true;
     }
     function move() {
       return {
@@ -658,24 +659,28 @@
         draw();
       }
     }
+    let playbackFrame;
     function tick() {
       if (!audio.paused) {
         if (looping && audio.currentTime >= B) seek(A);
-        draw();
-        requestAnimationFrame(tick);
+        else draw();
+        playbackFrame = requestAnimationFrame(tick);
       }
     }
     audio.onplay = () => {
+      cancelAnimationFrame(playbackFrame);
       $("play").textContent = "Ⅱ Dừng";
       tick();
     };
     audio.onpause = () => {
+      cancelAnimationFrame(playbackFrame);
+      if (audio.paused) draw();
       $("play").textContent = "▶ Phát";
     };
     audio.onended = () => {
       if (looping) {
         seek(A);
-        audio.play();
+        audio.play().catch((e) => msg(e.message));
       }
     };
     $("play").onclick = () => {
@@ -757,7 +762,7 @@
       $("keys").onchange();
     };
     document.onkeydown = (e) => {
-      if (e.target.matches("input,select")) return;
+      if ($("lib").open || e.target.matches("input,select,textarea")) return;
       if (e.code === "Space") {
         e.preventDefault();
         if (!e.repeat) $("play").click();
@@ -832,27 +837,50 @@
         events,
       };
     }
-    async function openTrack(i) {
+    function checkSong(name, bytes) {
+      // Match the Windows player before the browser accepts another codec.
+      const header = String.fromCharCode(...new Uint8Array(bytes, 0, Math.min(bytes.byteLength, 4096)));
+      if (!/\.ogg$/i.test(name) || !header.startsWith("OggS") || !header.includes("\x01vorbis"))
+        throw Error("Player cần tệp .ogg dùng codec Vorbis.");
+    }
+    async function openTrack(i, candidates = tracks) {
       const id = ++requestId;
+      const before = JSON.stringify(doc);
       audio.pause();
       msg("Đang đọc nhạc…");
       try {
-        let { chart, file } = tracks[i];
+        const track = candidates[i];
+        let { chart, file } = track;
         const d = chart ? JSON.parse(await chart.text()) : null;
         if (d)
-          file = tracks[i].files.find(
+          file = track.files.find(
             (f) =>
               f.name ===
               d.events.find((e) => e.type === "PlaySong")?.song?.filename,
           );
         if (!file) throw Error("Thiếu tệp nhạc khớp với PlaySong.");
+        const bytes = await file.arrayBuffer();
+        if (id !== requestId) return;
+        checkSong(file.name, bytes);
         const ctx = new OfflineAudioContext(1, 1, 24000),
-          buffer = await ctx.decodeAudioData(await file.arrayBuffer()),
+          buffer = await ctx.decodeAudioData(bytes),
           pcm = buffer.getChannelData(0);
         if (id !== requestId) return;
         const next = d || automatic(file, pcm, buffer.sampleRate);
+        validateCues(next.techniques);
+        if (dirty && before !== JSON.stringify(doc) && !discard()) {
+          $("tracks").selectedIndex = active;
+          return;
+        }
         load(next);
-        
+        audio.pause();
+        if ($("lib").open) $("lib").close();
+        drag = retime = null;
+        if (tracks !== candidates) {
+          tracks = candidates;
+          $("tracks").replaceChildren(...tracks.map((o, i) => new Option(o.name, i)));
+        }
+        $("tracks").selectedIndex = i;
         doc = next;
         active = i;
         rate = (doc.events.find((e) => e.type === "PlaySong")?.bpm ?? 180) / 60;
@@ -903,13 +931,15 @@
         msg("Không tìm thấy chart.json.");
         return;
       }
-      tracks = list;
-      active = -1;
-      $("tracks").replaceChildren(...list.map((o, i) => new Option(o.name, i)));
-      openTrack(0);
+      // Keep the other songs selectable even if the first chart is invalid.
+      if (!doc) {
+        tracks = list;
+        $("tracks").replaceChildren(...list.map((o, i) => new Option(o.name, i)));
+      }
+      openTrack(0, list);
     }
     $("folder").onchange = (e) => {
-      if (!discard()) return;
+      if (!discard()) { e.target.value = ""; return; }
       const files = [...e.target.files],
         list = [];
       for (const chart of files.filter((f) => f.name === "chart.json")) {

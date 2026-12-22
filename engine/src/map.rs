@@ -50,7 +50,7 @@ pub fn resolve(args: &[String]) -> Result<PathBuf, String> {
     let mut it = args.iter();
     while let Some(arg) = it.next() {
         match arg.as_str() {
-            "--test" | "--smoke" | "--windows-test" | "--menu" | "--random-image" | "--user-windows" => continue,
+            "--test" | "--smoke" | "--windows-test" | "--menu" | "--reactive" | "--random-image" | "--user-windows" => continue,
             "--map" => {
                 let path = it
                     .next()
@@ -141,4 +141,13 @@ fn timing_is_per_map_and_offset_is_applied_once() {
 fn missing_map_argument_is_not_a_request_to_play() {
     assert!(resolve(&["--map".into()]).is_err());
     assert!(resolve(&["--typo".into()]).is_err());
+}
+
+#[test]
+fn reactive_flag_can_appear_on_either_side_of_map() {
+    let expected = PathBuf::from(".").join("chart.json");
+    for args in [["--reactive", "--map", "."], ["--map", ".", "--reactive"]] {
+        assert_eq!(resolve(&args.map(String::from)).unwrap(), expected);
+    }
+    assert!(resolve(&["--map".into(), "--reactive".into()]).is_err());
 }

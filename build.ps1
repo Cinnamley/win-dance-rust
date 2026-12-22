@@ -4,7 +4,10 @@ Push-Location $PSScriptRoot
 try {
     # Restore the bundled Solace frames without overwriting a Studio export.
     $track = Join-Path $PSScriptRoot 'maps\solace\chart.wdj'
-    if (!(Test-Path -LiteralPath $track) -and (Test-Path -LiteralPath "$track.part00")) {
+    $chart = Join-Path $PSScriptRoot 'maps\solace\chart.json'
+    if (!(Test-Path -LiteralPath $track) -and (Test-Path -LiteralPath "$track.part00") -and
+        (Test-Path -LiteralPath $chart) -and
+        (Get-Content -LiteralPath $chart -Raw -Encoding UTF8 | ConvertFrom-Json).techniques.Count -gt 0) {
         $tmp = "$track.$([guid]::NewGuid()).tmp"
         try {
             $outFile = [IO.File]::Create($tmp)
