@@ -292,10 +292,16 @@ fn framed_rect(hwnd: HWND, r: &choreo::WindowRect) -> (i32, i32, u32, u32) {
 
 // Project the room at a uniform scale. GDI clips the result to this window's client.
 fn room_projection(d: &choreo::WindowDancer, camera: &engine::CameraState,
-                   now: f64, cw: i32, ch: i32) -> [i32; 4] {
+                   now: f64, cw: i32, ch: i32, backdrop: bool) -> [i32; 4] {
     // Compose the room camera with the window viewport in a single resample.
     let [bw, bh] = d.base_view_size;
-    let viewport = d.viewport_zoom(now);
+    // The backdrop client follows the monitor, while ordinary clients
+    // follow the chart. Keep camera zoom and position after fitting.
+    let viewport = if d.id == 0 && backdrop {
+        (cw as f64 / bw).max(ch as f64 / bh)
+    } else {
+        d.viewport_zoom(now)
+    };
     let zoom = camera.zoom.get(now).max(0.01);
     let w = (bw * viewport * zoom).round().max(1.0);
     let h = (bh * viewport * zoom).round().max(1.0);
@@ -356,7 +362,7 @@ fn paint_client(window: &Window, pixels: &[u8], d: &choreo::WindowDancer, camera
         info.bmiHeader.biPlanes = 1;
         info.bmiHeader.biBitCount = 32;
         info.bmiHeader.biCompression = BI_RGB;
-        let [x, y, w, h] = room_projection(d, camera, now, rect.right, rect.bottom);
+        let [x, y, w, h] = room_projection(d, camera, now, rect.right, rect.bottom, false);
         // Clear only uncovered strips to the transparent color key.
         use windows_sys::Win32::Graphics::Gdi::{PatBlt, BLACKNESS};
         for (left, top, width, height) in [
@@ -1106,7 +1112,7 @@ impl ApplicationHandler for App {
                         };
                         paint_client(&ws.window, pixels, w, &self.engine.rooms[ri].camera, sim_t)
                     } else {
-                        let projection = room_projection(w, &self.engine.rooms[ri].camera, sim_t, rw as i32, rh as i32);
+                        let projection = room_projection(w, &self.engine.rooms[ri].camera, sim_t, rw as i32, rh as i32, self.engine.backdrop);
                         let key = (ri, renderer.room_revision[ri], rw, rh, projection);
                         let reuse = ws.ready && ws.last_overlay == Some(key);
                         let ok = if reuse && ws.overlay_xy == (x, y) {

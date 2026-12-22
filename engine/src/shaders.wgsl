@@ -144,6 +144,10 @@ fn fs_sprite(in: QuadOut) -> @location(0) vec4<f32> {
     if (spr.params.w < 0.0) {
         let coord = in.uv * spr.params.yz + spr.cam.xy;
         var uv = fract(coord);
+        if (spr.params.w < -2.5) {
+            let coverage = textureSampleLevel(spr_tex, spr_samp, uv, 0.0).a;
+            return vec4<f32>(spr.color.rgb, spr.color.a * coverage);
+        }
         if (spr.params.w < -1.5) {
             uv.x = 1.0 - abs(2.0 * fract(coord.x * 0.5) - 1.0);
         }

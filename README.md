@@ -2,13 +2,17 @@
 
 Engine Rust cho Windows điều khiển tối đa 8 cửa sổ theo nhạc. Mỗi bài nằm trong một thư mục con của `maps`. Có thể đổi nhạc và sửa chuyển động mà không cần biên dịch lại.
 
-## 0.4.0 alpha 4 · Still Shining
+## 0.4.0 alpha 5 · Still Shining
 
 Chạy `WindowDance.exe --map still-shining`. Phím R bật chuyển động theo âm thanh, Space tạm dừng và Esc thoát. Có chớp sáng và cửa sổ di chuyển nhanh.
 
 Still Shining dùng 3 cue tiêu đề mở đầu trong `maps/still-shining/chart.json` và không cần `chart.wdj`. Rust đọc thời gian phát, tạo mặt nạ chữ khi đổi cue và truyền tiến độ cùng nhịp vào shader. GPU xử lý hiệu ứng mỗi khung. Tốc độ trình bày phụ thuộc máy, tối đa 120 FPS theo vòng lặp hiện tại.
 
 Lời Still Shining dùng đồng hồ âm thanh và mốc FloatingText / AdvanceText của map. Jizura tô âm tiết đang hát, giữ vị trí chia cửa sổ, gộp bản đổ bóng trùng và không vẽ lại lớp chữ cũ. Phím **L** bật tắt chữ. Cảnh báo đầu bài vẫn hiện.
+
+Grid và Ribbon đi theo nền toàn màn hình ở phòng 1. Nền giữ tỷ lệ và cắt phần dư để phủ kín màn hình. Lời và vật thể giữ phòng gốc. Halo, Grain và Haze dùng kích thước theo Move.
+
+Player đọc `color` riêng của sprite trước, rồi tới `decoColors[assetClass]` trong chart. Giá trị `palN` trỏ tới phần tử N trong `colorPalette` tính từ 0. Có thể dùng RRGGBB, RRGGBBAA hoặc `original` để giữ ảnh gốc. Màu của các lớp là lựa chọn mới cho player. Chart gốc không khai báo màu sprite. Hai mặt nạ tối Grain và Haze dùng kênh alpha khi đổi màu. Ball giữ nguyên màu PNG.
 
 Dải xoắn dùng họa tiết lặp theo cả hai trục, xoay theo lệnh Move ở ô nhịp 11 và 55. Player dựng thêm Matrix, Embers, Diamonds, Blizzard, Snow, Confetti, ConfettiBurst, EyesSmall và NumbersAbovePulses phía sau chữ. Các hiệu ứng này do player tự diễn giải, đếm theo 8 phách của Still Shining. Khi bật trang trí, player xử lý 921 lệnh VFX sau khi mở rộng tag. Bản Lite và chế độ `--no-deco` giữ 903 lệnh.
 

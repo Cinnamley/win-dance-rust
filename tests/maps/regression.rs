@@ -110,7 +110,7 @@ fn split_windows_show_only_their_own_lyric_pixels() {
             let d = &mut e.windows[index];
             let r = display_rect(d, t, e.backdrop);
             assert!(d.visible && d.room_index == 3 && d.uses_overlay());
-            let [x, y, w, h] = room_projection(d, &e.rooms[3].camera, t, r.w as i32, r.h as i32);
+            let [x, y, w, h] = room_projection(d, &e.rooms[3].camera, t, r.w as i32, r.h as i32, e.backdrop);
             assert_eq!(w * 9, h * 16);
             for (line, id) in ids.iter().enumerate() {
                 assert!(raster.draw_room_texts(std::iter::once(&e.texts[id]), t));
@@ -310,7 +310,7 @@ fn all_four_camera_events_compose_with_centered_zoom() {
     e.update(times[2]);
     for ri in [0, 2] {
         assert_eq!(
-            room_projection(&w, &e.rooms[ri].camera, times[2], 704, 396),
+            room_projection(&w, &e.rooms[ri].camera, times[2], 704, 396, false),
             [-704, -396, 2112, 1188]
         );
     }
@@ -322,7 +322,7 @@ fn all_four_camera_events_compose_with_centered_zoom() {
     e.update(end);
     for ri in [0, 2] {
         assert_eq!(
-            room_projection(&w, &e.rooms[ri].camera, end, 704, 396),
+            room_projection(&w, &e.rooms[ri].camera, end, 704, 396, false),
             [-352, -198, 1408, 792]
         );
     }
@@ -532,7 +532,10 @@ fn typed_decorations_use_room_layout_and_song_time() {
     let later = sample(Ribbon, [64., 16.], [1., 25.], 2.5);
     assert!((later.scroll[0] - ribbon.scroll[0] - 0.0625).abs() < 0.0001);
     let halo = sample(Halo, [64.; 2], [5.5; 2], 2.);
-    assert!(halo.rect[2] <= 198. && halo.rect[2] == halo.rect[3]);
+    assert_eq!(halo.rect[2..], [352., 352.]);
+    for class in [Grain, Haze] {
+        assert_eq!(sample(class, [192.; 2], [2.; 2], 2.).rect[2..], [384., 384.]);
+    }
     let near = sample(CloudNear, [352.,198.], [1.; 2], 3.);
     let far = sample(CloudFar, [352.,198.], [1.; 2], 3.);
     assert!(near.scroll[0] > far.scroll[0] && far.scroll[0] > 0.);
@@ -607,4 +610,48 @@ fn chart_art_reaches_the_shader_even_in_empty_rooms() {
         assert!(!fx.deco_effect_active(1.2));
     }
     assert_eq!(presets.len(), 9, "{presets:?}");
+}
+
+#[test]
+fn backdrop_art_covers_desktop_at_every_active_cue() {
+    use chart::AssetClass::{Grid, Ribbon};
+    for (width, height) in [(1366,768),(1920,1080),(2560,1440),(3440,1440),(1920,1200)] {
+        let mut e = GameEngine::new(chart::load_chart(CHART_BYTES).unwrap(), width as f64, height as f64);
+        let mut checked = 0;
+        for idx in 0..e.chart.events.len() {
+            let t = e.chart.events[idx].time_sec;
+            e.update(t);
+            for d in &e.decorations {
+                if !d.visible || !matches!(d.def.asset_class, Grid | Ribbon) { continue; }
+                let w = &e.windows[0];
+                assert!(e.backdrop && w.visible && w.uses_overlay(), "at {t}");
+                assert_eq!(d.def.rooms, vec![w.room_index as usize]);
+                let camera = &e.rooms[w.room_index as usize].camera;
+                let [x,y,rw,rh] = room_projection(w, camera, t, width, height, e.backdrop);
+                assert!(x <= 0 && y <= 0 && x + rw >= width && y + rh >= height, "at {t}");
+                checked += 1;
+            }
+        }
+        assert!(checked > 100);
+    }
+}
+
+#[test]
+fn decoration_color_precedence_and_opacity() {
+    use chart::AssetClass::*;
+    let c = chart::load_chart(CHART_BYTES).unwrap();
+    assert_eq!(c.decorations.iter().filter(|d| d.tint.is_some()).count(), 12);
+    let ball = c.decorations.iter().find(|d| d.asset_class == Ball).unwrap();
+    assert!(ball.tint.is_none());
+    let mut doc: serde_json::Value = serde_json::from_slice(CHART_BYTES).unwrap();
+    doc["colorPalette"][15] = "11223380".into();
+    let c = chart::load_chart(&serde_json::to_vec(&doc).unwrap()).unwrap();
+    let r = c.decorations.iter().find(|d| d.asset_class == Ribbon).unwrap();
+    let mut ribbon = engine::DecorationState::new(r.clone());
+    ribbon.visible = true;
+    let f = deco::frame(&ribbon, [64., 16.], 0., 1.).unwrap();
+    assert_eq!(f.color[..3], [17./255.,34./255.,51./255.]);
+    assert!((f.color[3] - 0.16 * 128./255.).abs() < 0.0001);
+    let wipe = c.decorations.iter().find(|d| d.id == "2als6hy").unwrap();
+    assert_eq!(wipe.tint, Some(chart::parse_hex_color("C9264DFF", &[])));
 }

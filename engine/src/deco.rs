@@ -24,13 +24,13 @@ pub fn frame(d: &DecorationState, size: [f32; 2], now: f64, beat_sec: f64) -> Op
     let mut angle = (d.angle.get(now) as f32).to_radians();
     let mut repeat = [1.0, 1.0];
     let mut scroll = [0.0, 0.0];
-    let color = match d.def.asset_class {
-        Ball => [1.0; 4],
-        Spark => [1.0, 0.76, 0.42, 0.96],
+    let opacity = match d.def.asset_class {
+        Ball => 1.0,
+        Spark => 0.96,
         Grid => {
             // Scale describes coverage. Keep the tile pitch in room pixels.
             repeat = [w.abs() / size[0], h.abs() / size[1]];
-            [0.50, 0.75, 1.0, 0.16 + 0.05 * pulse]
+            0.16 + 0.05 * pulse
         }
         Ribbon => {
             // The PNG is one strand, not a 64px-wide panel. Cover the
@@ -44,7 +44,7 @@ pub fn frame(d: &DecorationState, size: [f32; 2], now: f64, beat_sec: f64) -> Op
             // between strands. Center the UVs so rotation keeps the pivot.
             repeat = [span / (size[0] * sx.abs() * 1.5), cross / (size[1] * 2.0)];
             scroll = [0.5 - repeat[0] * 0.5 + age / 16.0, 0.5 - repeat[1] * 0.5];
-            [0.64, 0.88, 0.96, 0.16]
+            0.16
         }
         Border => {
             // Keep both edges inside the room as the chart zooms and rotates.
@@ -53,33 +53,37 @@ pub fn frame(d: &DecorationState, size: [f32; 2], now: f64, beat_sec: f64) -> Op
             w = size[0] * h.abs() / size[1] * sx.signum();
             repeat[0] = 2.0 / sx.abs().clamp(1.0, 6.0);
             scroll[0] = (1.0 - repeat[0]) * 0.5 + age / 48.0;
-            [0.65, 0.83, 1.0, 0.54]
+            0.54
         }
         Wipe => {
             // The two offset masks form a thin leading edge and a softer fill.
-            if d.def.depth == -30 { [0.51, 0.66, 1.0, 0.42] }
-            else { [0.91, 0.77, 1.0, 0.26] }
+            if d.def.depth == -30 { 0.42 }
+            else { 0.26 }
         }
         CloudNear | CloudFar => {
             let near = d.def.asset_class == CloudNear;
             // Mirror a second copy for seamless horizontal parallax.
             scroll[0] = age / if near { 48.0 } else { 96.0 };
-            if near { [0.79, 0.89, 1.0, 0.46] } else { [0.59, 0.65, 0.99, 0.34] }
+            if near { 0.46 } else { 0.34 }
         }
         Halo | Grain | Haze => {
             let halo = d.def.asset_class == Halo;
-            let diameter = w.abs().min(h.abs()).min(if halo { 190.0 } else { 168.0 });
+            // Respect the chart diameter, including its intentional crop.
+            let diameter = w.abs().min(h.abs());
             w = sx.signum() * diameter;
             h = sy.signum() * diameter;
             if halo {
                 angle += age * 0.080;
-                [1.0, 0.73, 0.47, 0.55 + pulse * 0.22]
+                0.55 + pulse * 0.22
             } else {
                 angle -= age * 0.035;
-                [1.0, 1.0, 1.0, if d.def.asset_class == Grain { 0.62 } else { 0.35 }]
+                if d.def.asset_class == Grain { 0.62 } else { 0.35 }
             }
         }
     };
+    // The chart chooses hue and alpha. Animation only controls opacity.
+    let [r, g, b, a] = d.def.tint.unwrap_or([1.0; 4]);
+    let color = [r, g, b, a * opacity];
     let x = d.x.get(now) as f32 * 3.52;
     let y = (100.0 - d.y.get(now) as f32) * 1.98;
     let (s, c) = angle.sin_cos();

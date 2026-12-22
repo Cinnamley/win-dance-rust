@@ -1,7 +1,7 @@
 name: Build Windows player and Studio
 on:
   push:
-    branches: [build/native-040-alpha4]
+    branches: [build/native-040-alpha5]
 permissions:
   contents: read
 jobs:

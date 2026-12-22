@@ -841,6 +841,9 @@ impl GpuRenderer {
                 let dec = &engine.decorations[di];
                 let mirror = matches!(dec.def.asset_class,
                     crate::chart::AssetClass::CloudNear | crate::chart::AssetClass::CloudFar);
+                // Dark masks need replacement RGB, not multiplication by black.
+                let mask = dec.def.tint.is_some() && matches!(dec.def.asset_class,
+                    crate::chart::AssetClass::Grain | crate::chart::AssetClass::Haze);
                 // Presentation already applies camera position and zoom. Only
                 // rotation belongs here, around the center of the room.
                 let (sin, cos) = cam_a.sin_cos();
@@ -852,7 +855,7 @@ impl GpuRenderer {
                 self.queue.write_buffer(
                     &dg.buf, 0, bytemuck::bytes_of(&SpriteUniform {
                         rect,
-                        params: [f.angle + cam_a, f.repeat[0], f.repeat[1], if mirror { -2.0 } else { -1.0 }],
+                        params: [f.angle + cam_a, f.repeat[0], f.repeat[1], if mask { -3.0 } else if mirror { -2.0 } else { -1.0 }],
                         cam: [f.scroll[0], f.scroll[1], BASE_W_F, BASE_H_F],
                         color: f.color,
                     }),

@@ -453,6 +453,7 @@ impl AssetClass {
 #[derive(Clone, Debug)]
 pub struct DecorationDef {
     pub asset_class: AssetClass,
+    pub tint: Option<[f32; 4]>,
     pub id: String,
     pub filename: String,
     pub rooms: Vec<usize>,
@@ -491,7 +492,7 @@ pub fn parse_hex_color(s: &str, palette: &[[f32; 4]]) -> [f32; 4] {
         return [1.0, 1.0, 1.0, 1.0];
     }
     let hex = s.trim_start_matches('#');
-    if hex.len() >= 6 {
+    if hex.is_ascii() && hex.len() >= 6 {
         let r = u8::from_str_radix(&hex[0..2], 16).unwrap_or(255) as f32 / 255.0;
         let g = u8::from_str_radix(&hex[2..4], 16).unwrap_or(255) as f32 / 255.0;
         let b = u8::from_str_radix(&hex[4..6], 16).unwrap_or(255) as f32 / 255.0;
@@ -969,8 +970,14 @@ pub fn load_chart(json_bytes: &[u8]) -> Result<Chart, String> {
                     let rooms = parse_rooms(&d["rooms"]);
                     let depth = d["depth"].as_i64().unwrap_or(0) as i32;
                     let visible = d["visible"].as_bool().unwrap_or(true);
+                    let class_name = d["assetClass"].as_str()?;
+                    let tint = d["color"].as_str()
+                        .or_else(|| doc["decoColors"][class_name].as_str())
+                        .filter(|s| *s != "original")
+                        .map(|s| parse_hex_color(s, &palette));
                     Some(DecorationDef {
-                        asset_class: AssetClass::parse(d["assetClass"].as_str()?)?,
+                        asset_class: AssetClass::parse(class_name)?,
+                        tint,
                         id,
                         filename,
                         rooms: if rooms.is_empty() { vec![0] } else { rooms },
