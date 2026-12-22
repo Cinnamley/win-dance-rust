@@ -4,6 +4,7 @@ mod assets;
 mod audio;
 mod meter;
 mod tech;
+mod native;
 mod chart;
 mod choreo;
 mod easing;
@@ -1279,6 +1280,15 @@ fn run() -> Result<(), String> {
     let (chart, music) = map::load(&path)?;
     println!("{} | {} BPM | {} beats/bar | {}", chart.title, chart.bpm, chart.beats_per_bar, path.display());
     if args.iter().any(|a| a == "--test") {
+        let track = tech::Track::read(&path);
+        if let Some(director) = track.native.as_ref() {
+            let mut raster = text::TextRasterizer::new();
+            for cue in &director.cues {
+                let (_, active) = director.at((cue.start+cue.end)*0.5,cue.room).unwrap();
+                assert!(raster.native_mask(&active.text,director.wide));
+            }
+            println!("native_cues={}",director.cues.len());
+        }
         run_headless_test(chart);
         return Ok(());
     }

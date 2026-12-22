@@ -12,11 +12,17 @@ struct Frame {
 }
 #[derive(Default)]
 pub struct Track {
+    pub native: Option<crate::native::Director>,
     bytes: Vec<u8>,
     frames: Vec<Frame>,
 }
 impl Track {
     pub fn read(chart: &Path) -> Self {
+        // Never open a stale baked track when all cues have native implementations.
+        match crate::native::Director::read(chart) {
+            Ok(native) => return Self { native: Some(native), ..Self::default() },
+            Err(reason) => eprintln!("Native timeline inactive: {reason}"),
+        }
         let path = chart.with_extension("wdj");
         let mut data = Vec::new();
         let Ok(file) = std::fs::File::open(path) else {
@@ -59,7 +65,7 @@ impl Track {
             pos += len;
             last = end;
         }
-        Some(Self { bytes, frames })
+        Some(Self { bytes, frames, native: None })
     }
     pub fn index(&self, t: f64, room: usize) -> Option<usize> {
         let ms = (t * 1000.) as u32;

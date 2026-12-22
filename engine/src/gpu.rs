@@ -696,8 +696,11 @@ impl GpuRenderer {
                     count += 1;
                 }
             }
+            let native = tech.native.as_ref().and_then(|d|
+                d.at(now, ri).map(|(i,c)| (d,i,c))
+            );
             let frame = tech.index(now, ri);
-            let sig = if let Some(i) = frame { 2 * (i as u64 + 1) } else if count == 0 { 0 } else { hasher.finish() | 1 };
+            let sig = if let Some((_,i,_)) = native { (1u64 << 62) + 2 * i as u64 } else if let Some(i) = frame { 2 * (i as u64 + 1) } else if count == 0 { 0 } else { hasher.finish() | 1 };
             let prev_sig = self.rooms[ri].last_text_sig;
             // Geometry/color filters cannot create covered pixels on an empty
             // room. Keep the shader effects that generate their own alpha.
@@ -715,7 +718,7 @@ impl GpuRenderer {
             // A moving viewport can reuse an unchanged room. Never reuse postprocessed
             // frames, even if the text itself is still the same.
             let direct = plain && ambient == 0;
-            let reusable = plain && engine.decorations.is_empty()
+            let reusable = native.is_none() && plain && engine.decorations.is_empty()
                 && bg_col[3] <= 0.002 && fg_col[3] <= 0.002;
             if reusable && self.rooms[ri].backdrop_key == key && self.rooms[ri].static_readback && sig == prev_sig
                 && layered_out[ri].as_ref().is_some_and(|pixels| !pixels.is_empty())
@@ -728,6 +731,8 @@ impl GpuRenderer {
             let prev_has = self.rooms[ri].last_has_text;
             let has_text = if sig == prev_sig {
                 prev_has
+            } else if let Some((d,_,cue)) = native {
+                self.text_raster.native_mask(&cue.text, d.wide)
             } else if let Some(i) = frame {
                 tech.render(i, &mut self.text_raster.buffer) || self.text_raster.draw_room_texts(engine.room_texts(ri), now)
             } else if sig == 0 {
@@ -760,6 +765,24 @@ impl GpuRenderer {
                 }),
             );
 
+            if has_text && (native.is_some() || sig != prev_sig) {
+                let mut u = SpriteUniform {
+                    rect: [BASE_W_F*0.5, BASE_H_F*0.5, BASE_W_F, BASE_H_F],
+                    params: [0.,1.,0.,2.], cam: [50.,50.,BASE_W_F,BASE_H_F], color: [1.;4],
+                };
+                if let Some((d,_,cue)) = native {
+                    let p = ((now-cue.start)/(cue.end-cue.start)) as f32;
+                    let beat = ((now-engine.chart.offset_sec)/engine.crotchet) as f32;
+                    let kick = if d.impact { bands[0]*0.09 } else { 0. };
+                    u.rect[2] *= 1. + kick;
+                    u.rect[3] *= 1. + kick;
+                    u.params = [0., p, beat, 3. + cue.effect as f32];
+                    u.cam[0] = d.chroma;
+                    u.cam[1] = d.motion;
+                    u.color = [d.accent[0],d.accent[1],d.accent[2],d.bloom];
+                }
+                self.queue.write_buffer(&rt._text_buf,0,bytemuck::bytes_of(&u));
+            }
             if sig != prev_sig && has_text {
                 self.queue.write_texture(
                     wgpu::TexelCopyTextureInfo {

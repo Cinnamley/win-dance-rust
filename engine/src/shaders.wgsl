@@ -67,8 +67,65 @@ fn vs_sprite(@builtin(vertex_index) vid: u32) -> QuadOut {
     return o;
 }
 
+// Glyph mask effects driven by song position, independent of presentation rate.
+// params.yz = local progress, song beats. cam.xy = chroma, motion.
+// color.rgb = accent, color.a = bloom strength.
+fn native_text(uv: vec2<f32>) -> vec4<f32> {
+    let kind = i32(spr.params.w) - 3;
+    let p = spr.params.y;
+    let beat = spr.params.z;
+    let m = spr.cam.y;
+    let px = 1.0 / spr.cam.zw * 0.5;
+    let band = floor(uv.y*30.0);
+    let side = select(-1.0, 1.0, uv.x >= 0.5);
+    let row = hash11(band)*2.0-1.0;
+    let arrive = 1.0-smoothstep(0.0,0.86,p);
+    let leave = smoothstep(0.08,1.0,p);
+    var q = uv;
+    var alpha = 1.0;
+    var shine = 0.0;
+    var split = 0.0;
+    switch kind {
+        case 1: {
+            let cell = floor(uv * vec2<f32>(16.0,8.0));
+            q += (hash22(cell)-0.5)*arrive*arrive*0.48*m;
+            alpha = smoothstep(0.0,0.34,p);
+        }
+        case 2: { shine = 1.0-smoothstep(0.0,0.12,abs(uv.x+uv.y*0.22-1.4*p)); }
+        case 3: { q.x -= side*leave*leave*0.52*m; alpha=1.0-leave; }
+        case 4: { shine = 0.7 + 0.3*cos(beat*6.283185); }
+        case 5: { q.y += 0.038*m*sin(uv.x*19.0-beat*3.14159); }
+        case 6: { q.x += row*arrive*0.5*m; alpha=smoothstep(0.0,0.22,p); split=arrive; }
+        case 7: { q=(uv-0.5)/(1.0+0.12*m*exp(-6.0*fract(beat)))+0.5; }
+        case 8: { alpha=smoothstep(leave-0.09,leave+0.09,hash21(floor(uv/px/3.0)))*(1.0-smoothstep(0.85,1.0,p)); }
+        case 9: { q.x -= side*arrive*arrive*m*0.44; alpha=smoothstep(0.0,0.42,p); }
+        case 10: { q=(uv-0.5)/(1.0+0.065*m*sin(p*3.14159))+0.5; }
+        case 11: { q.x += row*leave*m*0.48; alpha=1.0-leave; split=leave; }
+        case 13: { split=sin(p*3.14159); }
+        case 14: { q=(uv-0.5)/(1.0+m*0.22*smoothstep(0.0,1.0,p))+0.5; }
+        case 15: { q += vec2<f32>(cos(p*6.283185),sin(p*6.283185))*m*0.04; }
+        default: {}
+    }
+    let ink = textureSampleLevel(spr_tex,spr_samp,q,0.0).a;
+    var halo = 0.0;
+    if (spr.color.a > 0.0) {
+        for (var i=0; i<8; i++) {
+            let theta = f32(i)*0.785398;
+            let step_uv = vec2<f32>(cos(theta),sin(theta))*px;
+            halo += textureSampleLevel(spr_tex,spr_samp,q+step_uv*2.0,0.0).a*0.09;
+            halo += textureSampleLevel(spr_tex,spr_samp,q+step_uv*6.0,0.0).a*0.035;
+        }
+    }
+    let shift = vec2<f32>(px.x*spr.cam.x*split,0.0);
+    let ghost = textureSampleLevel(spr_tex,spr_samp,q+shift,0.0).a*split;
+    let glow = halo*spr.color.a*(0.44+shine);
+    let rgb = mix(spr.color.rgb,vec3<f32>(1.0),ink*(0.34+0.66*shine));
+    return vec4<f32>(mix(rgb,vec3<f32>(0.72,0.48,1.0),ghost*(1.0-ink)),clamp(max(ink,max(glow,ghost*0.65))*alpha,0.0,1.0));
+}
+
 @fragment
 fn fs_sprite(in: QuadOut) -> @location(0) vec4<f32> {
+    if (spr.params.w >= 3.0) { return native_text(in.uv); }
     if (spr.params.w > 0.5 && spr.params.w < 1.5) {
         return spr.color;
     }

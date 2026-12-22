@@ -1,6 +1,6 @@
 [package]
 name = "dance"
-version = "0.3.2"
+version = "0.4.0-alpha.1"
 edition = "2021"
 
 [lib]
@@ -23,3 +23,6 @@ cpal = "0.15"
 ab_glyph = "0.2"
 windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging", "Win32_Graphics_Gdi"] }
 raw-window-handle = "0.6"
+
+[dev-dependencies]
+naga = { version = "31.0.1", features = ["wgsl-in"] }

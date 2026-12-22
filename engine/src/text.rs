@@ -44,6 +44,35 @@ impl TextRasterizer {
         }
     }
 
+    pub fn native_mask(&mut self, caption: &str, wide: bool) -> bool {
+        self.clear();
+        let Some(font) = self.font_flash.as_ref().or(self.font_default.as_ref()) else { return false };
+        let unit = font.as_scaled(PxScale::from(1.0));
+        let lines: Vec<_> = caption.lines().collect();
+        let widths: Vec<f32> = lines.iter().map(|l|
+            l.chars().map(|c| unit.h_advance(font.glyph_id(c))).sum()
+        ).collect();
+        let width = widths.iter().copied().fold(1.0f32, f32::max);
+        let height = if wide { 242.0 } else { 310.0 };
+        let px = (570.0 / width).min(height / lines.len() as f32).min(116.0);
+        let scaled = font.as_scaled(PxScale::from(px));
+        let top = (TEXT_H as f32 - lines.len() as f32 * px) * 0.5;
+        for (i, line) in lines.iter().enumerate() {
+            let mut x = (TEXT_W as f32 - widths[i] * px) * 0.5;
+            let y = top + i as f32 * px + scaled.ascent();
+            for c in line.chars() {
+                let id = font.glyph_id(c);
+                let glyph = id.with_scale_and_position(PxScale::from(px), ab_glyph::point(x,y));
+                if let Some(shape) = font.outline_glyph(glyph) {
+                    let b = shape.px_bounds().min;
+                    shape.draw(|u,v,a| blend_pixel(&mut self.buffer,b.x as i32+u as i32,b.y as i32+v as i32,[1.;4],a));
+                }
+                x += scaled.h_advance(id);
+            }
+        }
+        self.buffer.chunks_exact(4).any(|rgba| rgba[3] != 0)
+    }
+
     pub fn clear(&mut self) {
         self.buffer.fill(0);
     }

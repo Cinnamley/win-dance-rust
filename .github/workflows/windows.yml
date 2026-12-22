@@ -1,0 +1,35 @@
+name: Build Windows player and Studio
+on:
+  push:
+    branches: [build/native-040-alpha1]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup update stable --no-self-update
+      - run: rustup target add wasm32-unknown-unknown --toolchain stable
+      - uses: actions/cache@v4
+        with:
+          path: target
+          key: native-win-${{ hashFiles('Cargo.lock') }}-${{ github.sha }}
+          restore-keys: native-win-${{ hashFiles('Cargo.lock') }}-
+      - run: cargo +stable build --locked --release --bin WindowDance
+      - run: cargo +stable build --locked --manifest-path studio/Cargo.toml --target wasm32-unknown-unknown --release
+      - run: |
+          python studio/bundle.py
+          Copy-Item target/release/WindowDance.exe bin
+          Copy-Item studio/target/wasm32-unknown-unknown/release/dance_preview.wasm bin
+          Copy-Item maps bin/maps -Recurse
+          Copy-Item LICENSE,JIZURA-NOTICE.txt bin
+          $p = Start-Process bin/WindowDance.exe -ArgumentList '--test','--map','still-shining' -PassThru -Wait -RedirectStandardOutput native.txt
+          Get-Content native.txt
+          if ($p.ExitCode -or !(Select-String native.txt -Pattern 'native_cues=13')) { throw 'Still Shining test failed' }
+      - run: cargo +stable test --locked --release --lib --bin WindowDance
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Windows-x64
+          path: bin/
