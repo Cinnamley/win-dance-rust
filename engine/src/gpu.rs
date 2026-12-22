@@ -701,7 +701,7 @@ impl GpuRenderer {
             let native = tech.native.as_ref().filter(|_| !timed && !tech.hide_lyrics).and_then(|d|
                 d.at(now, ri).map(|(i,c)| (d,i,c))
             );
-            let frame = tech.index(now, ri);
+            let frame = if tech.hide_lyrics { None } else { tech.index(now, ri) };
             // A wipe may remain marked visible long after leaving the room.
             // Cull before deciding whether the cached room is reusable.
             let mut active_decs = Vec::new();
@@ -715,7 +715,7 @@ impl GpuRenderer {
                 }
             }
             let has_deco = !active_decs.is_empty();
-            let sig = if tech.hide_lyrics && (timed || !engine.chart.jizura_lyrics) { 0 }
+            let sig = if tech.hide_text_at(engine.chart.jizura_lyrics, now) { 0 }
                 else if let Some((_,i,_)) = native { (1u64 << 62) + 2 * i as u64 } else if let Some(i) = frame { 2 * (i as u64 + 1) } else if count == 0 { 0 } else { hasher.finish() | 1 };
             let prev_sig = self.rooms[ri].last_text_sig;
             // Geometry/color filters cannot create covered pixels on an empty

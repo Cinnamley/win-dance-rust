@@ -1291,8 +1291,9 @@ fn run() -> Result<(), String> {
     let images = assets::deco_images(&path, &mut chart);
     println!("deco_images={} sprites={}", images.len(), chart.decorations.len());
     println!("{} | {} BPM | {} beats/bar | {}", chart.title, chart.bpm, chart.beats_per_bar, path.display());
+    let track = tech::Track::read(&path, chart.hide_jizura_text);
     if args.iter().any(|a| a == "--test") {
-        let track = tech::Track::read(&path);
+        println!("hide_jizura_text={}", track.hide_lyrics);
         if let Some(director) = track.native.as_ref() {
             let mut raster = text::TextRasterizer::new();
             for cue in &director.cues {
@@ -1325,7 +1326,7 @@ fn run() -> Result<(), String> {
     let event_loop = EventLoop::new().expect("create event loop");
     let mut app = App::new(smoke, chart, music, sw, sh, asset_lib, user_win_ctrl);
     app.images = images;
-    app.tech = tech::Track::read(&path);
+    app.tech = track;
     app.fx = fx;
     app.photo_mode = enable_random_image;
     event_loop.run_app(&mut app).map_err(|err| err.to_string())

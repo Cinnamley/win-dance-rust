@@ -655,3 +655,22 @@ fn decoration_color_precedence_and_opacity() {
     let wipe = c.decorations.iter().find(|d| d.id == "2als6hy").unwrap();
     assert_eq!(wipe.tint, Some(chart::parse_hex_color("C9264DFF", &[])));
 }
+
+#[test]
+fn still_shining_starts_without_titles_or_lyrics_and_can_resume() {
+    let path = std::path::Path::new("maps/still-shining/chart.json");
+    let c = chart::load_chart(CHART_BYTES).unwrap();
+    let mut track = tech::Track::read(path, c.hide_jizura_text);
+    assert!(c.jizura_lyrics && track.hide_lyrics && !track.hide_deco);
+    assert!(!track.hide_text_at(c.jizura_lyrics, 1.));
+    let cues = &track.native.as_ref().unwrap().cues;
+    assert_eq!(cues.len(), 3);
+    for cue in cues {
+        assert!(track.hide_text_at(c.jizura_lyrics, (cue.start + cue.end) * 0.5));
+    }
+    assert!(track.hide_text_at(c.jizura_lyrics, 27.01));
+    track.hide_lyrics = false;
+    assert!(!track.hide_text_at(c.jizura_lyrics, 27.01));
+    let other = chart::load_chart(include_bytes!("../../maps/first-dance/chart.json")).unwrap();
+    assert!(!other.hide_jizura_text);
+}

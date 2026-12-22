@@ -100,7 +100,7 @@ function paintCue(t){
   if(list.length)s.selectedIndex=0;
  }
  const a=list.find(a=>t>=a.t&&t<a.t+a.d);
- if(a)renderTechnique($('live'),a,(t-a.t)/a.d);
+ if(a && !doc.hideJizuraText)renderTechnique($('live'),a,(t-a.t)/a.d);
  else $('live').getContext('2d').clearRect(0,0,704,396)
 }
 const u32=(...v)=>new Uint8Array(new Uint32Array(v).buffer);

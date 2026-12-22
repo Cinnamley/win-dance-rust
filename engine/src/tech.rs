@@ -19,7 +19,16 @@ pub struct Track {
     frames: Vec<Frame>,
 }
 impl Track {
-    pub fn read(chart: &Path) -> Self {
+    pub fn read(chart: &Path, hide_lyrics: bool) -> Self {
+        Self { hide_lyrics, ..Self::load(chart) }
+    }
+
+    pub fn hide_text_at(&self, timed_chart: bool, now: f64) -> bool {
+        // Timed charts reserve the first four seconds for the warning.
+        self.hide_lyrics && !(timed_chart && now < 4.0)
+    }
+
+    fn load(chart: &Path) -> Self {
         // Never open a stale baked track when all cues have native implementations.
         match crate::native::Director::read(chart) {
             Ok(native) => return Self { native: Some(native), ..Self::default() },

@@ -464,6 +464,7 @@ pub struct DecorationDef {
 #[derive(Clone, Debug)]
 pub struct Chart {
     pub jizura_lyrics: bool,
+    pub hide_jizura_text: bool,
     pub deco_layer: bool,
     pub title: String,
     pub song_file: String,
@@ -990,6 +991,7 @@ pub fn load_chart(json_bytes: &[u8]) -> Result<Chart, String> {
         .unwrap_or_default();
 
     Ok(Chart {
+        hide_jizura_text: doc["hideJizuraText"].as_bool().unwrap_or(false),
         jizura_lyrics: doc["jizuraLyrics"].as_bool().unwrap_or(false),
         deco_layer: doc["decoLayer"].as_bool().unwrap_or(false),
         title: doc["title"].as_str().unwrap_or("Window Dance").to_owned(),
