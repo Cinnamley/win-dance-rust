@@ -426,8 +426,33 @@ pub struct TimelineEvent {
     pub kind: EventKind,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum AssetClass {
+    Ball, Border, Wipe, CloudNear, CloudFar, Ribbon, Grid, Halo, Grain, Haze, Spark,
+}
+
+impl AssetClass {
+    fn parse(name: &str) -> Option<Self> {
+        Some(match name {
+            "Ball" => Self::Ball,
+            "Border" => Self::Border,
+            "Wipe" => Self::Wipe,
+            "CloudNear" => Self::CloudNear,
+            "CloudFar" => Self::CloudFar,
+            "Ribbon" => Self::Ribbon,
+            "Grid" => Self::Grid,
+            "Halo" => Self::Halo,
+            "Grain" => Self::Grain,
+            "Haze" => Self::Haze,
+            "Spark" => Self::Spark,
+            _ => return None,
+        })
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct DecorationDef {
+    pub asset_class: AssetClass,
     pub id: String,
     pub filename: String,
     pub rooms: Vec<usize>,
@@ -936,6 +961,7 @@ pub fn load_chart(json_bytes: &[u8]) -> Result<Chart, String> {
                     let depth = d["depth"].as_i64().unwrap_or(0) as i32;
                     let visible = d["visible"].as_bool().unwrap_or(true);
                     Some(DecorationDef {
+                        asset_class: AssetClass::parse(d["assetClass"].as_str()?)?,
                         id,
                         filename,
                         rooms: if rooms.is_empty() { vec![0] } else { rooms },

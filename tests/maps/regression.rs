@@ -491,7 +491,7 @@ fn shining_layers_keep_timing_and_remove_shadow_duplicates() {
 }
 
 #[test]
-fn map_art_is_opt_in_and_does_not_change_lyrics() {
+fn disabling_map_art_does_not_change_lyrics() {
     let path = std::path::Path::new("maps/still-shining/chart.json");
     let (mut c,_) = map::load(path,false).unwrap();
     assert!(c.deco_layer && c.jizura_lyrics);
@@ -505,4 +505,45 @@ fn map_art_is_opt_in_and_does_not_change_lyrics() {
     let mut lib = assets::AssetLibrary::scan(None,false);
     assert!(lib.is_empty());
     assert!(lib.pick_different(Some("missing.png"), None).is_none());
+}
+
+#[test]
+fn typed_decorations_use_room_layout_and_song_time() {
+    use chart::AssetClass::*;
+    let chart = chart::load_chart(CHART_BYTES).unwrap();
+    let classes: std::collections::HashSet<_> =
+        chart.decorations.iter().map(|d| d.asset_class).collect();
+    assert_eq!(classes.len(), 11);
+    let sample = |class, size, scale: [f64; 2], t| {
+        let def = chart.decorations.iter().find(|d| d.asset_class == class).unwrap();
+        let mut d = engine::DecorationState::new(def.clone());
+        d.visible = true;
+        d.shown_at = 2.0;
+        d.sx = easing::Tween::new(scale[0]);
+        d.sy = easing::Tween::new(scale[1]);
+        deco::frame(&d, size, t, 0.5).unwrap()
+    };
+    let grid = sample(Grid, [16.; 2], [22.; 2], 2.);
+    assert_eq!(grid.repeat, [22.; 2]);
+    assert_eq!(grid.rect[2], 352.);
+    let ribbon = sample(Ribbon, [64., 16.], [1., 25.], 2.);
+    assert_eq!(ribbon.repeat, [1., 25.]);
+    assert_eq!(ribbon.scroll[0], 0.);
+    assert_eq!(sample(Ribbon, [64., 16.], [1., 25.], 2.5).scroll[0], 0.125);
+    let halo = sample(Halo, [64.; 2], [5.5; 2], 2.);
+    assert!(halo.rect[2] <= 198. && halo.rect[2] == halo.rect[3]);
+    let near = sample(CloudNear, [352.,198.], [1.; 2], 3.);
+    let far = sample(CloudFar, [352.,198.], [1.; 2], 3.);
+    assert!(near.scroll[0] > far.scroll[0] && far.scroll[0] > 0.);
+}
+
+#[test]
+fn unclassified_png_never_becomes_a_raw_sprite() {
+    let mut doc: serde_json::Value = serde_json::from_slice(CHART_BYTES).unwrap();
+    let defs = doc["decorations"].as_array_mut().unwrap();
+    defs.retain(|d| d["filename"].is_string());
+    defs[0].as_object_mut().unwrap().remove("assetClass");
+    defs[1]["assetClass"] = "Unknown".into();
+    let c = chart::load_chart(&serde_json::to_vec(&doc).unwrap()).unwrap();
+    assert_eq!(c.decorations.len(), 11);
 }

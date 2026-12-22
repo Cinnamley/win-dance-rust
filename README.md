@@ -2,7 +2,7 @@
 
 Engine Rust cho Windows điều khiển tối đa 8 cửa sổ theo nhạc. Mỗi bài nằm trong một thư mục con của `maps`. Có thể đổi nhạc và sửa chuyển động mà không cần biên dịch lại.
 
-## 0.4.0 alpha 2 hotfix · Chữ động bằng Rust và WGSL
+## 0.4.0 alpha 3 · Trang trí theo loại asset
 
 Chạy `WindowDance.exe --map still-shining`. Phím R bật chuyển động theo âm thanh, Space tạm dừng và Esc thoát. Có chớp sáng và cửa sổ di chuyển nhanh.
 
@@ -10,9 +10,17 @@ Still Shining dùng 3 cue tiêu đề mở đầu trong `maps/still-shining/char
 
 Lời Still Shining dùng đồng hồ âm thanh và mốc FloatingText / AdvanceText của map. Jizura tô âm tiết đang hát, giữ vị trí chia cửa sổ, gộp bản đổ bóng trùng và không vẽ lại lớp chữ cũ. Phím **L** bật tắt chữ. Cảnh báo đầu bài vẫn hiện.
 
-Mặc định player bỏ qua sprite, sự kiện Move/SetVisible của deco và ảnh trong thư mục assets của map. Cờ decoLayer trong chart không tự bật chúng. Tùy chọn Random Image chỉ dùng Pictures khi người dùng chọn. Lời Jizura, nhạc và hiệu ứng cửa sổ vẫn hoạt động.
+Phím **D** bật tắt trang trí độc lập với lời. Chạy `WindowDance.exe --map still-shining --no-deco` để bỏ hẳn phần nạp PNG. Player chỉ dựng đối tượng có `assetClass` được hỗ trợ khi `decoLayer` bật. 13 đối tượng dùng chung 11 ảnh trong `deco/` hoặc cạnh chart. Bốn đối tượng chỉ có tên nhân vật và thiếu ảnh được bỏ qua. Studio không xem trước lớp này.
 
-Khi thử nghiệm nội bộ, có thể chạy `WindowDance.exe --map still-shining --map-assets` để nạp lại asset riêng. Trong chế độ này **D** bật tắt lớp trang trí. Không cần thay đổi chart hoặc xóa tệp.
+| assetClass | Cách dựng |
+| --- | --- |
+| Ball, Spark | Giữ đường bay, xoay và thu nhỏ theo Move |
+| Grid, Ribbon | Lặp ô lưới và cuộn dải xoắn theo nhịp |
+| Border, Wipe | Giữ viền trong khung và trượt hai lớp màu theo chart |
+| CloudNear, CloudFar | Trôi hai tốc độ, phản chiếu ở mép |
+| Halo, Grain, Haze | Giữ hình tròn, phối quầng sáng theo nhịp và hạt xoay |
+
+Đây là cách diễn giải riêng của player cho Still Shining. Chuyển động tính theo thời gian nhạc từ khi lớp hiện. `--map-assets` chỉ bật việc tìm ảnh RandomImage trong thư mục assets của map. Ảnh được chỉ định mà thiếu sẽ không lấy ảnh cá nhân để thay thế.
 
 Player đọc preset theo thứ tự ưu tiên sau, lấy tệp đầu tiên tìm thấy khi mở bài.
 

@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod assets;
+mod deco;
 mod audio;
 mod meter;
 mod tech;
@@ -1280,7 +1281,7 @@ fn run() -> Result<(), String> {
     };
 
     let map_assets = args.iter().any(|a| a == "--map-assets");
-    let (mut chart, music) = map::load(&path, map_assets)?;
+    let (mut chart, music) = map::load(&path, !args.iter().any(|a| a == "--no-deco"))?;
     let images = assets::deco_images(&path, &mut chart);
     println!("deco_images={} sprites={}", images.len(), chart.decorations.len());
     println!("{} | {} BPM | {} beats/bar | {}", chart.title, chart.bpm, chart.beats_per_bar, path.display());

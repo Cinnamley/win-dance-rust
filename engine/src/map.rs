@@ -54,7 +54,7 @@ pub fn resolve(args: &[String]) -> Result<PathBuf, String> {
     let mut it = args.iter();
     while let Some(arg) = it.next() {
         match arg.as_str() {
-            "--test" | "--smoke" | "--windows-test" | "--menu" | "--reactive" | "--map-assets" | "--random-image" | "--user-windows" => continue,
+            "--test" | "--smoke" | "--windows-test" | "--menu" | "--reactive" | "--no-deco" | "--map-assets" | "--random-image" | "--user-windows" => continue,
             "--map" => {
                 let path = it
                     .next()
@@ -101,7 +101,7 @@ pub fn resolve(args: &[String]) -> Result<PathBuf, String> {
     ))
 }
 
-pub fn load(path: &Path, map_assets: bool) -> Result<(chart::Chart, Vec<u8>), String> {
+pub fn load(path: &Path, enable_deco: bool) -> Result<(chart::Chart, Vec<u8>), String> {
     let bytes = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
     let chart = chart::load_chart(&bytes).map_err(|e| format!("{}: {e}", path.display()))?;
     if !chart.unknown_vfx.is_empty() {
@@ -127,7 +127,7 @@ pub fn load(path: &Path, map_assets: bool) -> Result<(chart::Chart, Vec<u8>), St
         return Err(format!("{}: expected Ogg Vorbis", audio.display()));
     }
     // The map may describe sprites, but only the player can enable them.
-    let deco = map_assets && chart.deco_layer;
+    let deco = enable_deco && chart.deco_layer;
     Ok((prepare_layers(chart, deco), music))
 }
 

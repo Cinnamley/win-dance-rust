@@ -92,6 +92,7 @@ impl Default for CameraState {
 #[derive(Clone, Debug)]
 pub struct DecorationState {
     pub def: DecorationDef,
+    pub shown_at: f64,
     pub x: Tween,
     pub y: Tween,
     pub sx: Tween,
@@ -105,6 +106,7 @@ impl DecorationState {
         let visible = def.visible;
         Self {
             def,
+            shown_at: 0.0,
             x: Tween::new(50.0),
             y: Tween::new(50.0),
             sx: Tween::new(1.0),
@@ -1056,7 +1058,9 @@ impl GameEngine {
             }
             EventKind::SetVisible { target, visible } => {
                 if let Some(&idx) = self.dec_index.get(&target) {
-                    self.decorations[idx].visible = visible;
+                    let dec = &mut self.decorations[idx];
+                    if visible && !dec.visible { dec.shown_at = ev_time; }
+                    dec.visible = visible;
                 }
             }
             EventKind::SetVfxPreset(ev) => {

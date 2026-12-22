@@ -1,0 +1,83 @@
+//! Layout in room pixels. Time is measured from the most recent show cue,
+//! so pausing, skipping frames or toggling D does not change the animation.
+use crate::chart::AssetClass;
+use crate::engine::DecorationState;
+
+pub struct Frame {
+    pub rect: [f32; 4],
+    pub angle: f32,
+    pub repeat: [f32; 2],
+    pub scroll: [f32; 2],
+    pub color: [f32; 4],
+}
+
+pub fn frame(d: &DecorationState, size: [f32; 2], now: f64, beat_sec: f64) -> Option<Frame> {
+    use AssetClass::*;
+    if !d.visible { return None; }
+    let age = ((now - d.shown_at) / beat_sec).max(0.0) as f32;
+    let pulse = 0.5 + 0.5 * (age * std::f32::consts::TAU).cos();
+    let sx = d.sx.get(now) as f32;
+    let sy = d.sy.get(now) as f32;
+    let mut w = size[0] * sx;
+    let mut h = size[1] * sy;
+    if w.abs() < 0.01 || h.abs() < 0.01 { return None; }
+    let mut angle = (d.angle.get(now) as f32).to_radians();
+    let mut repeat = [1.0, 1.0];
+    let mut scroll = [0.0, 0.0];
+    let color = match d.def.asset_class {
+        Ball => [1.0; 4],
+        Spark => [1.0, 0.76, 0.42, 0.96],
+        Grid => {
+            // Scale describes coverage. Keep the tile pitch in room pixels.
+            repeat = [w.abs() / size[0], h.abs() / size[1]];
+            [0.50, 0.75, 1.0, 0.16 + 0.05 * pulse]
+        }
+        Ribbon => {
+            // Stack strands instead of stretching a one-pixel line 25x.
+            repeat[1] = sy.abs();
+            scroll[0] = age / 8.0;
+            [0.78, 0.63, 1.0, 0.46]
+        }
+        Border => {
+            // Keep both edges inside the room as the chart zooms and rotates.
+            let vertical = angle.sin().abs() > 0.7;
+            h = if vertical { 352.0 } else { 198.0 } * sy.signum();
+            w = size[0] * h.abs() / size[1] * sx.signum();
+            repeat[0] = 2.0 / sx.abs().clamp(1.0, 6.0);
+            scroll[0] = (1.0 - repeat[0]) * 0.5 + age / 48.0;
+            [0.65, 0.83, 1.0, 0.54]
+        }
+        Wipe => {
+            // The two offset masks form a thin leading edge and a softer fill.
+            if d.def.depth == -30 { [0.51, 0.66, 1.0, 0.42] }
+            else { [0.91, 0.77, 1.0, 0.26] }
+        }
+        CloudNear | CloudFar => {
+            let near = d.def.asset_class == CloudNear;
+            // Mirror a second copy for seamless horizontal parallax.
+            scroll[0] = age / if near { 48.0 } else { 96.0 };
+            if near { [0.79, 0.89, 1.0, 0.46] } else { [0.59, 0.65, 0.99, 0.34] }
+        }
+        Halo | Grain | Haze => {
+            let halo = d.def.asset_class == Halo;
+            let diameter = w.abs().min(h.abs()).min(if halo { 190.0 } else { 168.0 });
+            w = sx.signum() * diameter;
+            h = sy.signum() * diameter;
+            if halo {
+                angle += age * 0.080;
+                [1.0, 0.73, 0.47, 0.55 + pulse * 0.22]
+            } else {
+                angle -= age * 0.035;
+                [1.0, 1.0, 1.0, if d.def.asset_class == Grain { 0.62 } else { 0.35 }]
+            }
+        }
+    };
+    let x = d.x.get(now) as f32 * 3.52;
+    let y = (100.0 - d.y.get(now) as f32) * 1.98;
+    let (s, c) = angle.sin_cos();
+    if (x - 176.0).abs() > 176.0 + ((w*c).abs() + (h*s).abs()) * 0.5
+        || (y - 99.0).abs() > 99.0 + ((w*s).abs() + (h*c).abs()) * 0.5 {
+        return None;
+    }
+    Some(Frame { rect: [x, y, w, h], angle, repeat, scroll, color })
+}

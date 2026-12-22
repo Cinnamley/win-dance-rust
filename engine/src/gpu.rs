@@ -675,9 +675,6 @@ impl GpuRenderer {
                 continue;
             }
             let rstate = &engine.rooms[ri];
-            let cam_x = rstate.camera.x.get(now) as f32;
-            let cam_y = rstate.camera.y.get(now) as f32;
-            let cam_z = rstate.camera.zoom.get(now) as f32;
             let cam_a = rstate.camera.angle.get(now) as f32;
 
             let bg_col = rstate.bg_flash.rgba(now);
@@ -834,19 +831,24 @@ impl GpuRenderer {
                     continue;
                 }
                 let dg = &self.decs[di];
-                let px = dec.x.get(now) as f32 / 100.0 * BASE_W_F;
-                let py = (1.0 - dec.y.get(now) as f32 / 100.0) * BASE_H_F;
-                let sw = dg.w * dec.sx.get(now) as f32;
-                let sh = dg.h * dec.sy.get(now) as f32;
-                let ang = (dec.angle.get(now) as f32).to_radians();
+                let Some(f) = crate::deco::frame(dec, [dg.w, dg.h], now, engine.crotchet)
+                    else { continue };
+                let mirror = matches!(dec.def.asset_class,
+                    crate::chart::AssetClass::CloudNear | crate::chart::AssetClass::CloudFar);
+                // Presentation already applies camera position and zoom. Only
+                // rotation belongs here, around the center of the room.
+                let (sin, cos) = cam_a.sin_cos();
+                let mut rect = f.rect;
+                let dx = rect[0] - BASE_W_F * 0.5;
+                let dy = rect[1] - BASE_H_F * 0.5;
+                rect[0] = BASE_W_F * 0.5 + dx * cos + dy * sin;
+                rect[1] = BASE_H_F * 0.5 - dx * sin + dy * cos;
                 self.queue.write_buffer(
-                    &dg.buf,
-                    0,
-                    bytemuck::bytes_of(&SpriteUniform {
-                        rect: [px, py, sw, sh],
-                        params: [ang, cam_z, cam_a, 0.0],
-                        cam: [cam_x, cam_y, BASE_W_F, BASE_H_F],
-                        color: [1.0; 4],
+                    &dg.buf, 0, bytemuck::bytes_of(&SpriteUniform {
+                        rect,
+                        params: [f.angle + cam_a, f.repeat[0], f.repeat[1], if mirror { -2.0 } else { -1.0 }],
+                        cam: [f.scroll[0], f.scroll[1], BASE_W_F, BASE_H_F],
+                        color: f.color,
                     }),
                 );
                 active_decs.push(di);

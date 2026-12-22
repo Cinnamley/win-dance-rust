@@ -46,7 +46,7 @@ fn vs_sprite(@builtin(vertex_index) vid: u32) -> QuadOut {
 
     // Apply room camera transform (skipped for fullscreen overlays when params.w >= 1.5)
     let room_sz = spr.cam.zw;
-    if (spr.params.w < 1.5) {
+    if (spr.params.w >= 0.0 && spr.params.w < 1.5) {
         let cam_center = vec2<f32>(
             spr.cam.x * 0.01 * room_sz.x,
             (1.0 - spr.cam.y * 0.01) * room_sz.y
@@ -139,6 +139,15 @@ fn fs_sprite(in: QuadOut) -> @location(0) vec4<f32> {
     if (spr.params.w >= 3.0) { return native_text(in.uv); }
     if (spr.params.w > 0.5 && spr.params.w < 1.5) {
         return spr.color;
+    }
+    // Negative modes carry repeat in params.yz and scroll in cam.xy.
+    if (spr.params.w < 0.0) {
+        let coord = in.uv * spr.params.yz + spr.cam.xy;
+        var uv = fract(coord);
+        if (spr.params.w < -1.5) {
+            uv.x = 1.0 - abs(2.0 * fract(coord.x * 0.5) - 1.0);
+        }
+        return textureSampleLevel(spr_tex, spr_samp, uv, 0.0) * spr.color;
     }
     let tex_c = textureSample(spr_tex, spr_samp, in.uv);
     return tex_c * spr.color;
