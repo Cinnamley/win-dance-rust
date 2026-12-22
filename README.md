@@ -1,7 +1,33 @@
 # Window Dance
- See JIZURA.txt for the 0.3.2 player and Studio controls.
 
 Engine Rust cho Windows điều khiển tối đa 8 cửa sổ theo nhạc. Mỗi bài nằm trong một thư mục con của `maps`. Có thể đổi nhạc và sửa chuyển động mà không cần biên dịch lại.
+
+## 0.4.0 alpha 1 · Chữ động bằng Rust và WGSL
+
+Chạy `WindowDance.exe --map still-shining`. Phím R bật chuyển động theo âm thanh, Space tạm dừng và Esc thoát. Có chớp sáng và cửa sổ di chuyển nhanh.
+
+Still Shining dùng 13 cue trong `maps/still-shining/chart.json` và không cần `chart.wdj`. Rust đọc thời gian phát, tạo mặt nạ chữ khi đổi cue và truyền tiến độ cùng nhịp vào shader. GPU xử lý hiệu ứng mỗi khung. Tốc độ trình bày phụ thuộc máy, tối đa 120 FPS theo vòng lặp hiện tại.
+
+Player đọc preset theo thứ tự ưu tiên sau, lấy tệp đầu tiên tìm thấy khi mở bài.
+
+1. `chart.jizura.json` bên cạnh chart của bài.
+2. `maps/default.jizura.json` dùng chung cho các bài.
+3. `jizura.jizura.json` bên cạnh WindowDance.exe.
+
+Các trường được đọc gồm `colors.accent` dạng #RRGGBB, `fx.motion`, `fx.chroma`, `trigger.bloomIntensity`, `amvCamera.beatImpact` và `aspect` (21:9 giảm chiều cao bố cục chữ). Âm thanh, lời, BPM và nhịp vào cue vẫn do map quyết định. Player không tự nhập media, tạo cue từ lời hay chạy toàn bộ Auto Director của Jizura.
+
+| Nhóm | Kỹ thuật Rust |
+| --- | --- |
+| enter | assemble, slice, splitJoin |
+| hold | still, shimmer, wave, pulse, breathe |
+| exit | splitApart, dissolve, slice |
+| treat | glow |
+| fx | chroma |
+| cam | push, orbitDrift |
+
+Studio đánh dấu các kỹ thuật đã chuyển bằng chữ Rust. Khi mọi cue đều được hỗ trợ, chỉ cần xuất chart.json. Nếu có kỹ thuật khác, Studio xuất ZIP gồm cả chart.json và chart.wdj cho toàn bài, như Solace. Xóa WDJ cũ khi xóa hết cue. Studio vẫn dùng Canvas để xem thử nên hình ảnh có thể khác bản chạy thật. Các hiệu ứng mới là bản chuyển thể, chưa khớp từng pixel với Jizura.
+
+Kiểm thử với `node --test studio/regression.test.cjs`, `cargo test --locked --release --lib --bin WindowDance` và `WindowDance.exe --test --map still-shining`. Kiểm thử dòng lệnh chạy không cần mở cửa sổ. Dùng bản chơi thật để đánh giá GPU, độ mượt và màu.
 
 ## 0.3.2 · Dance Studio và Audio Reactive
 

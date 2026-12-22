@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="vi">
-  <meta charset="utf-8" /><title>Dance Studio · 0.3.2</title>
+  <meta charset="utf-8" /><title>Dance Studio · 0.4.0 α1</title>
   <style>
     * {
       box-sizing: border-box;
@@ -234,7 +234,7 @@
     }
   </style>
   <header>
-    <b><em>◩</em> Dance Studio</b><small>0.3.2 &nbsp; / &nbsp; OFFLINE</small>
+    <b><em>◩</em> Dance Studio</b><small>0.4.0 α1 &nbsp; / &nbsp; OFFLINE</small>
     <div class="flex"></div>
     <label class="open"
       >＋ Mở thư mục maps<input
@@ -936,7 +936,7 @@
         tracks = list;
         $("tracks").replaceChildren(...list.map((o, i) => new Option(o.name, i)));
       }
-      openTrack(0, list);
+      openTrack(Math.max(0,list.findIndex(o=>o.name==="still-shining")), list);
     }
     $("folder").onchange = (e) => {
       if (!discard()) { e.target.value = ""; return; }

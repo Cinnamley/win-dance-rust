@@ -16,7 +16,7 @@ function refresh(key){
  const q=$('findTech').value.toLowerCase(),s=$('choices');s.replaceChildren();
  for(const k of catalog[group]){
   const name=J.registry(group)[k].name||k;
-  if((name+' '+k).toLowerCase().includes(q))s.add(new Option(name,k));
+  if((name+' '+k).toLowerCase().includes(q))s.add(new Option((nativeEffects.has(group+'/'+k)?'Rust · ':'')+name,k));
  }
  for(const b of $('categories').children)b.classList.toggle('on',b.dataset.group===group);
  if(key)s.value=key;else s.selectedIndex=0;
@@ -96,7 +96,7 @@ function paintCue(t){
  const list=doc.techniques||[],s=$('cueList');
  if(lastDoc!==doc||lastList!==doc.techniques){
   lastDoc=doc;lastList=doc.techniques;
-  s.replaceChildren(...list.map((a,i)=>new Option(fmt(a.t)+' · '+groups[a.g]+' / '+a.k,i)));
+  s.replaceChildren(...list.map((a,i)=>new Option(fmt(a.t)+' · '+groups[a.g]+' / '+a.k+(nativeTimeline([a])?' · Rust':' · WDJ'),i)));
   if(list.length)s.selectedIndex=0;
  }
  const a=list.find(a=>t>=a.t&&t<a.t+a.d);
@@ -157,16 +157,24 @@ async function archive(files){
  const n=Object.keys(files).length;
  return new Blob([...chunks,...directory,u32(0x06054b50),u16(0,0,n,n),u32(dirLength,offset),u16(0)],{type:'application/zip'})
 }
+// Must mirror the Rust effect table. One unsupported cue requires the full WDJ.
+const nativeEffects=new Set(["enter/assemble", "hold/shimmer", "exit/splitApart", "treat/glow", "hold/wave", "enter/slice", "hold/pulse", "exit/dissolve", "enter/splitJoin", "hold/breathe", "exit/slice", "hold/still", "fx/chroma", "cam/push", "cam/orbitDrift"]);
+function nativeTimeline(list){
+ return list.every(a=>nativeEffects.has(a.g+'/'+a.k) &&
+   typeof a.text==='string' && a.text.trim() && [...a.text].length<=256);
+}
 async function exportMap(){
  if(!doc)return;
  audio.pause();const original=JSON.stringify(doc),list=JSON.parse(original).techniques||[];
  $('save').disabled=true;
  try{
   const chart=new Blob([original],{type:'application/json'});
-  const pack=list.length?await archive({'chart.json':chart,'chart.wdj':await bake(list,n=>msg('Đang dựng '+n+' khung…'))}):chart;
-  const a=document.createElement('a');a.download=list.length?'WindowDance-Cues.zip':'chart.json';
+  validateCues(list);
+  const legacy=list.length && !nativeTimeline(list);
+  const pack=legacy?await archive({'chart.json':chart,'chart.wdj':await bake(list,n=>msg('Đang dựng '+n+' khung…'))}):chart;
+  const a=document.createElement('a');a.download=legacy?'WindowDance-Cues.zip':'chart.json';
   a.href=URL.createObjectURL(pack);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
   if(JSON.stringify(doc)===original)dirty=false;
-  msg(list.length?'Giải nén chart.json và chart.wdj cạnh nhạc trong bản sao map.':'Đặt chart.json cạnh nhạc. Xóa chart.wdj cũ trong bản sao nếu có.');
+  msg(legacy?'Giải nén chart.json và chart.wdj cạnh nhạc trong bản sao map.':'Rust 0.4 · Đặt chart.json cạnh nhạc. Xóa chart.wdj cũ trong bản sao nếu có.');
  }catch(e){msg(e.message)}finally{$('save').disabled=false}
 }

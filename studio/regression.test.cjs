@@ -82,3 +82,14 @@ test('deleting a cue and undoing refreshes the selection without touching other 
   run('$("undo").onclick()');
   assert.ok(run('$("cueList").options.length===23 && JSON.stringify(doc)===JSON.stringify(chart)'));
 });
+test('native export covers Still Shining and keeps the mixed Solace timeline baked',()=>{
+  const run=studio();
+  const still=JSON.parse(read('../maps/still-shining/chart.json'));
+  run('const still='+JSON.stringify(still.techniques));
+  run('validateCues(still)');
+  assert.equal(run('nativeTimeline(still)'),true);
+  assert.equal(run('nativeTimeline(chart.techniques)'),false);
+  const rust=[...read('../engine/src/native.rs').matchAll(/\("([a-z]+)", "([A-Za-z]+)"\) => \d+/g)]
+    .map(([,g,k])=>g+'/'+k).sort();
+  assert.deepEqual(Array.from(run('[...nativeEffects]')).sort(),rust);
+});
